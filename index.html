@@ -7644,7 +7644,7 @@ function phStats(y) {
     const lt = t !== 'talon' && ((vc.ps[p.n] || {}).lC ? ' (C)' : (vc.ps[p.n] || {}).lA ? ' (A)' : '');
     pg.textAlign = 'left'; pg.fillStyle = me ? '#e0a928' : p.opp ? '#d8d0ea' : '#ffffff'; pg.font = '600 21px system-ui, sans-serif';
     if (cup) { let nm = (off + i + 1) + '. ' + (me ? fullN('Drew') + ' (you)' : p.opp ? p.n : fullN(p.n)); const tm = '  ' + clubShort(p.team); pg.font = '600 20px system-ui, sans-serif'; while (pg.measureText(nm).width > 236 && nm.length > 6) nm = nm.slice(0, -1); pg.fillText(nm, 46, yy + 19); const nw = pg.measureText(nm).width; pg.font = '500 16px system-ui, sans-serif'; pg.fillStyle = p.team === 'Ravens' ? '#b9a2ff' : '#9a8fb3'; let tt = tm; while (pg.measureText(tt).width > 330 - 46 - nw && tt.length > 3) tt = tt.slice(0, -1); pg.fillText(tt, 46 + nw, yy + 19); pg.font = '600 21px system-ui, sans-serif'; pg.fillStyle = me ? '#e0a928' : p.opp ? '#d8d0ea' : '#ffffff'; }
-    else pg.fillText((off + i + 1) + '. ' + (me ? sur('Drew') + ' (you)' : sur(p.n)) + (lt || ''), 46, yy + 19);
+    else { let nm = (off + i + 1) + '. ' + fullN(p.n) + (me ? ' (you)' : ''); const tail = lt || ''; while (pg.measureText(nm + tail).width > 290 && nm.length > 6) nm = nm.slice(0, -1); pg.fillText(nm + tail, 46, yy + 19); }
     pg.textAlign = 'right'; [p.gp, p.g, p.a, p.g + p.a].forEach((v, k) => pg.fillText(String(v), cx[k], yy + 19));
   });
   if (rows.length > vis) { pg.textAlign = 'center'; pg.fillStyle = '#7d70a0'; pg.font = '500 18px system-ui, sans-serif'; pg.fillText((off + 1) + '-' + Math.min(rows.length, off + vis) + ' of ' + rows.length + ' · right stick scrolls', W / 2, PHH - 116); }
@@ -7710,7 +7710,7 @@ function phHistory(y) {
   });
   const all = psRows(vc, 'all').slice(0, 5);
   if (all.length) { const y2 = y + 34 + Math.min(5, Math.max(1, past.length)) * 96 + 20; pg.fillStyle = '#ffffff'; pg.font = '800 24px system-ui, sans-serif'; pg.fillText('All-time (finished seasons)', 44, y2);
-    all.forEach((p, i) => { pg.fillStyle = p.n === 'Drew' ? '#e0a928' : '#ffffff'; pg.font = '500 21px system-ui, sans-serif'; pg.fillText((i + 1) + '. ' + (p.n === 'Drew' ? sur('Drew') + ' (you)' : sur(p.n)) + '  ' + p.gp + ' GP · ' + p.g + 'G ' + p.a + 'A', 50, y2 + 34 + i * 30); }); }
+    all.forEach((p, i) => { pg.fillStyle = p.n === 'Drew' ? '#e0a928' : '#ffffff'; pg.font = '500 21px system-ui, sans-serif'; pg.fillText((i + 1) + '. ' + fullN(p.n) + (p.n === 'Drew' ? ' (you)' : '') + '  ' + p.gp + ' GP · ' + p.g + 'G ' + p.a + 'A', 50, y2 + 34 + i * 30); }); }
 }
 function phSeason(y) {
   const vc = CAR.vc, W = PHW, pos = Object.entries(vc.tab).sort((a, b) => b[1].pts - a[1].pts || (b[1].gf - b[1].ga) - (a[1].gf - a[1].ga)).findIndex(e => e[0] === 'Ravens') + 1;
