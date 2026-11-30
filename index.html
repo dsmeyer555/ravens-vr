@@ -7613,7 +7613,7 @@ const PSV = { tab: 'season' };
 function psRows(vc, k) { const P = vc.ps || {}; return Object.entries(P).map(([n, r]) => ({ n, gp: k === 'talon' ? r.tgp || 0 : k === 'all' ? r.agp || 0 : r.gp || 0, g: k === 'talon' ? r.tg || 0 : k === 'all' ? r.ag || 0 : r.g || 0, a: k === 'talon' ? r.ta || 0 : k === 'all' ? r.aa || 0 : r.a || 0 })).filter(r => r.gp > 0).sort((x, y) => (y.g + y.a) - (x.g + x.a) || y.g - x.g || x.n.localeCompare(y.n)); }
 function phStats(y) {
   const vc = CAR.vc, W = PHW; vc.ps = vc.ps || {};
-  pg.textAlign = 'left'; pg.fillStyle = '#ffffff'; pg.font = '800 32px system-ui, sans-serif'; pg.fillText(PSV.tab === 'talon' && PSV.cup === 'all' ? 'Talon Cup stats' : 'Ravens stats', 44, y + 24);
+  pg.textAlign = 'left'; pg.fillStyle = '#ffffff'; pg.font = '800 32px system-ui, sans-serif'; pg.fillText(PSV.tab === 'talon' && PSV.cup && PSV.cup !== 'ravens' ? 'Talon Cup stats' : 'Ravens stats', 44, y + 24);
   [['season', 'Season'], ['talon', 'Talon'], ['history', 'History'], ['high', 'Reel'], ['ach', 'Trophies']].forEach(([k, l], i) => pBtn(34 + i * 107, y + 50, 101, 50, l, PSV.tab === k ? '#5a2bb0' : PSV.tab !== 'high' && k === 'high' && HL.game.length ? '#3d1778' : '#2a1a44', () => { PSV.tab = k; PH.scroll = 0; }, 20));
   if (PSV.tab === 'history') return phHistory(y + 116);
   if (PSV.tab === 'high') return phHigh(y + 116);
@@ -7621,9 +7621,20 @@ function phStats(y) {
   const t = PSV.tab, r = t === 'talon' ? (() => { const x = vc.tab.Ravens || {}; return { w: x.w || 0, d: x.d || 0, l: x.l || 0, gf: x.gf || 0, ga: x.ga || 0 }; })() : vc.rec;
   const pos = talonRows(vc).findIndex(e => e[0] === 'Ravens') + 1;
   pg.textAlign = 'left'; pg.fillStyle = '#e0a928'; pg.font = '700 24px system-ui, sans-serif'; pg.fillText((t === 'talon' ? 'Talon Cup: ' + ordN(pos) + ' of 6 · ' : seasonName(vc.season) + ': ') + r.w + '-' + r.d + '-' + r.l + ' · GF ' + r.gf + ' GA ' + r.ga, 44, y + 134);
-  const cup = t === 'talon' && PSV.cup === 'all', rows = cup ? cupRows(vc) : psRows(vc, t), cx = [380, 430, 480, 540];
+  const cv = t === 'talon' ? PSV.cup || 'ravens' : 'ravens', cup = cv !== 'ravens', cx = [380, 430, 480, 540];
   let hy = y + 172;
-  if (t === 'talon') { [['ravens', 'Ravens'], ['all', 'Whole cup']].forEach(([k, l], i) => pBtn(34 + i * 150, y + 150, 142, 40, l, (PSV.cup || 'ravens') === k ? '#5a2bb0' : '#2a1a44', () => { PSV.cup = k; PH.scroll = 0; }, 19)); hy = y + 218; }
+  if (t === 'talon') { [['ravens', 'Ravens'], ['all', 'Season'], ['alltime', 'All time'], ['records', 'Records']].forEach(([k, l], i) => pBtn(34 + i * 134, y + 150, 128, 40, l, cv === k ? '#5a2bb0' : '#2a1a44', () => { PSV.cup = k; PH.scroll = 0; }, 19)); hy = y + 218; }
+  if (cv === 'records') return phCupRecords(vc, y + 206);
+  let rows;
+  if (cv === 'all') {                                                    // this season, or step back through the old ones
+    cupBackfill(vc); const H = vc.cupHist || [], i = PSV.cs == null || PSV.cs >= H.length ? H.length : Math.max(0, PSV.cs), past = i < H.length ? H[i] : null;
+    rows = past ? cupView(past.rows.map(([k, gp, g, a]) => ({ k, gp, g, a }))) : cupRows(vc);
+    pg.textAlign = 'left'; pg.fillStyle = '#e0a928'; pg.font = '700 20px system-ui, sans-serif'; pg.fillText(seasonName(past ? past.s : vc.season) + (past ? (past.champ ? ' · ' + clubShort(past.champ) + ' won it' : '') + (past.part ? ' · Ravens only' : '') : ' · so far'), 112, hy - 4);
+    if (i > 0) pBtn(34, hy - 26, 64, 40, '<', '#2a1a44', () => { PSV.cs = i - 1; PH.scroll = 0; }, 22);
+    if (i < H.length) pBtn(W - 98, hy - 26, 64, 40, '>', '#2a1a44', () => { PSV.cs = i + 1 >= H.length ? null : i + 1; PH.scroll = 0; }, 22);
+    hy += 34;
+  } else if (cv === 'alltime') { rows = cupAllTime(vc); pg.textAlign = 'left'; pg.fillStyle = '#e0a928'; pg.font = '700 20px system-ui, sans-serif'; pg.fillText('Every Talon Cup season, this one included', 44, hy - 4); hy += 34; }
+  else rows = psRows(vc, t);
   pg.fillStyle = '#9a8fb3'; pg.font = '600 19px system-ui, sans-serif'; pg.textAlign = 'right'; ['GP', 'G', 'A', 'P'].forEach((h, i) => pg.fillText(h, cx[i], hy));
   const top = hy + 14, rowH = 40, vis = Math.floor((PHH - 130 - top) / rowH), off = Math.min(Math.floor(PH.scroll / rowH), Math.max(0, rows.length - vis));
   if (!rows.length) { pg.textAlign = 'left'; pg.fillStyle = '#9a8fb3'; pg.font = '500 22px system-ui, sans-serif'; pg.fillText('No games yet.', 44, top + 30); }
@@ -7636,6 +7647,21 @@ function phStats(y) {
     pg.textAlign = 'right'; [p.gp, p.g, p.a, p.g + p.a].forEach((v, k) => pg.fillText(String(v), cx[k], yy + 19));
   });
   if (rows.length > vis) { pg.textAlign = 'center'; pg.fillStyle = '#7d70a0'; pg.font = '500 18px system-ui, sans-serif'; pg.fillText((off + 1) + '-' + Math.min(rows.length, off + vis) + ' of ' + rows.length + ' · right stick scrolls', W / 2, PHH - 116); }
+}
+function phCupRecords(vc, y) {                                          // the cup's record book: best single seasons, all-time leaders, the champions
+  const W = PHW, R = cupRecords(vc), A = cupAllTime(vc), nm = k => { const w = cupWho(k); return w ? (w.team === 'Ravens' ? (w.n === 'Drew' ? sur('Drew') + ' (you)' : sur(w.n)) : w.n) + ' · ' + clubShort(w.team) : '?'; };
+  let yy = y + 20; const head = t => { pg.textAlign = 'left'; pg.fillStyle = '#e0a928'; pg.font = '800 22px system-ui, sans-serif'; pg.fillText(t, 44, yy); yy += 32; };
+  const line = (t, c) => { pg.textAlign = 'left'; pg.fillStyle = c || '#ffffff'; pg.font = '500 20px system-ui, sans-serif'; let x = t; while (pg.measureText(x).width > W - 100 && x.length > 8) x = x.slice(0, -1); pg.fillText(x, 52, yy); yy += 29; };
+  head('Best single season');
+  for (const [l, b, u] of [['Goals', R.goals, 'G'], ['Assists', R.assists, 'A'], ['Points', R.points, 'P']]) line(b ? l + ': ' + b.v + u + '  ' + nm(b.k) + ' (' + seasonName(b.s) + (b.now ? ', so far' : '') + ')' : l + ': -', b && b.k === 'R|Drew' ? '#e0a928' : null);
+  yy += 10; head('All-time points');
+  A.slice(0, 5).forEach((r, i) => line((i + 1) + '. ' + nm(r.k) + '  ' + (r.g + r.a) + 'P (' + r.g + 'G ' + r.a + 'A, ' + r.gp + ' GP)', r.k === 'R|Drew' ? '#e0a928' : null));
+  if (!A.length) line('No cup games yet.', '#9a8fb3');
+  { const g = A.slice().sort((x, z) => z.g - x.g || x.gp - z.gp)[0]; if (g && g.g) { yy += 4; line('Most goals: ' + nm(g.k) + ', ' + g.g, g.k === 'R|Drew' ? '#e0a928' : '#c9bde3'); } }
+  yy += 10; head('Champions');
+  const past = R.seasons.filter(S => !S.now).slice(-6).reverse();
+  if (!past.length) line('None yet: this is the first season on the books.', '#9a8fb3');
+  for (const S of past) { const top = cupView(S.rows)[0]; line(seasonName(S.s) + ': ' + (S.champ ? clubShort(S.champ) : '?') + (top ? '  · top ' + (top.team === 'Ravens' ? sur(top.n) : top.n) + ' ' + (top.g + top.a) + 'P' : ''), S.champ === 'Ravens' ? '#b9a2ff' : null); }
 }
 function phLetters(y) {                                                 // who wears the letters tonight
   const W = PHW, names = tonightNames(), inn = new Set(names), need = capNeed(names), L = lettersFor(names), sub = (st.capSub || []).filter(Boolean);
@@ -7699,6 +7725,7 @@ function phSeason(y) {
     for (const [n, r] of Object.entries(old.ps || {})) if (r.gp || r.xgp || aw[n]) (hist[n] = (hist[n] || []).slice(-19)).push({ s: old.season, gp: r.gp || 0, g: r.g || 0, a: r.a || 0, tgp: r.tgp || 0, tg: r.tg || 0, ta: r.ta || 0, lC: r.lC || 0, lA: r.lA || 0, pim: r.pim || 0, xgp: r.xgp || 0, xg: r.xg || 0, xa: r.xa || 0, aw: aw[n] || [] });
     spRestore();
     CAR.vc = carNew(old.season + 1); CAR.vc.ps = ps; CAR.vc.hist = hist; CAR.vc.wl = (old.wl || []).filter(p => p.st !== 'gone'); for (const k of ['ach', 'miles', 'roleG', 'pdTot', 'cleanRun', 'chem', 'legs', 'iq', 'realH', 'rt']) if (old[k] != null) CAR.vc[k] = old[k];
+    { const C = cupArchive(old); CAR.vc.cupHist = C.hist; CAR.vc.cupAll = C.all; CAR.vc.cupInit = 1; }
     progSeason(old); CAR.vc.rt = old.rt; CAR.vc.retired = Object.assign({}, old.retired || {}); for (const n of (old.progNotes || {}).ret || []) CAR.vc.retired[n] = old.season; if (RN.base) rosterApply({ players: RN.base }); CAR.vc.chatI = old.chatI || 0; CAR.vc.threads = old.threads; CAR.vc.thT = old.thT;
     CAR.vc.past = (old.past || []).concat([{ season: old.season, pos, rec: old.rec, me: old.me, top: top ? top.n + ' (' + top.g + 'G ' + top.a + 'A)' : '', tour: old.tour ? old.tour.res : '', aw: old.tour && old.tour.aw ? old.tour.aw.map(a => a.k + ': ' + a.n) : [] }]).slice(-10); carSave(); PH.scr = 'home';
   }, 32);
@@ -8022,10 +8049,47 @@ function opsEnsure(vc) {                                                 // a se
   for (const [club, t] of Object.entries(vc.tab || {})) if (club !== 'Ravens' && t.p) opsCredit(vc, club, t.p, t.gf);
 }
 const clubShort = n => { const w = String(n || '').replace(/^The /, '').split(/\s+/); return w.length > 1 && w[w.length - 1].length > 1 ? w[w.length - 1] : w.join(' '); };
-function cupRows(vc) {                                                   // everyone in the cup, Ravens and the rest, by points
-  opsEnsure(vc); const L = psRows(vc, 'talon').map(r => Object.assign({ team: 'Ravens' }, r));
-  for (const [k, r] of Object.entries(vc.ops || {})) { if (!r.gp) continue; const [club, sl] = k.split('|'), e = oppRoster(club).find(x => x.sl === sl); if (e) L.push({ n: e.n + ' ' + e.sur, num: e.num, team: club, opp: true, gp: r.gp, g: r.g, a: r.a }); }
-  return L.sort((x, y) => (y.g + y.a) - (x.g + x.a) || y.g - x.g || x.gp - y.gp || x.n.localeCompare(y.n));
+function cupSeason(vc) {                                                // this season's cup numbers for everyone, keyed: "R|name" for a Raven, "club|slot" for the others
+  opsEnsure(vc); const L = [];
+  for (const r of psRows(vc, 'talon')) if (r.gp) L.push({ k: 'R|' + r.n, gp: r.gp, g: r.g, a: r.a });
+  for (const [k, r] of Object.entries(vc.ops || {})) if (r.gp) L.push({ k, gp: r.gp, g: r.g, a: r.a });
+  return L;
+}
+function cupWho(k) {                                                     // a key back to a name and a club
+  if (k.startsWith('R|')) return { n: k.slice(2), team: 'Ravens' };
+  const [club, sl] = k.split('|'), e = oppRoster(club).find(x => x.sl === sl); return e ? { n: e.n + ' ' + e.sur, team: club, opp: true } : null;
+}
+const cupSort = L => L.sort((x, y) => (y.g + y.a) - (x.g + x.a) || y.g - x.g || x.gp - y.gp || String(x.n).localeCompare(String(y.n)));
+function cupView(L) { return cupSort(L.map(r => { const w = cupWho(r.k); return w ? Object.assign({}, r, w) : null; }).filter(Boolean)); }
+function cupRows(vc) { return cupView(cupSeason(vc)); }
+function cupBackfill(vc) {                                               // seasons finished before the whole-cup numbers existed: the Ravens' side of them, from each player's history
+  if (vc.cupInit) return; vc.cupInit = 1; vc.cupHist = vc.cupHist || []; vc.cupAll = vc.cupAll || {};
+  for (const p of vc.past || []) {
+    if (vc.cupHist.some(h => h.s === p.season)) continue; const rows = [];
+    for (const [n, H] of Object.entries(vc.hist || {})) for (const h of H) if (h.s === p.season && h.tgp && !h.real) rows.push(['R|' + n, h.tgp, h.tg || 0, h.ta || 0]);
+    if (!rows.length) continue; vc.cupHist.push({ s: p.season, champ: p.pos === 1 ? 'Ravens' : '', pos: p.pos, part: 1, rows });
+    for (const [k, gp, g, a] of rows) { const A = vc.cupAll[k] = vc.cupAll[k] || [0, 0, 0, 0]; A[0] += gp; A[1] += g; A[2] += a; A[3]++; }
+  }
+  vc.cupHist.sort((x, y) => x.s - y.s);
+}
+function cupArchive(old) {                                               // the end of a season: its cup numbers kept for good, and added to the all-time totals
+  cupBackfill(old); const T = talonRows(old), rows = cupSort(cupSeason(old).map(r => Object.assign({ n: r.k }, r))).map(r => [r.k, r.gp, r.g, r.a]);
+  const hist = old.cupHist.filter(h => h.s !== old.season).concat([{ s: old.season, champ: T[0] ? T[0][0] : '', pos: T.findIndex(e => e[0] === 'Ravens') + 1, rows }]).slice(-25), all = {};
+  for (const [k, v] of Object.entries(old.cupAll || {})) all[k] = v.slice();
+  for (const [k, gp, g, a] of rows) { const A = all[k] = all[k] || [0, 0, 0, 0]; A[0] += gp; A[1] += g; A[2] += a; A[3]++; }
+  return { hist, all };
+}
+function cupAllTime(vc) {                                                // every cup season, this one included
+  cupBackfill(vc); const M = {};
+  for (const [k, v] of Object.entries(vc.cupAll || {})) M[k] = { k, gp: v[0], g: v[1], a: v[2], ss: v[3] };
+  for (const r of cupSeason(vc)) { const m = M[r.k] = M[r.k] || { k: r.k, gp: 0, g: 0, a: 0, ss: 0 }; m.gp += r.gp; m.g += r.g; m.a += r.a; m.ss++; }
+  return cupView(Object.values(M));
+}
+function cupRecords(vc) {                                                // best single seasons and the roll of champions
+  cupBackfill(vc); const seasons = vc.cupHist.map(h => ({ s: h.s, champ: h.champ, part: h.part, rows: h.rows.map(([k, gp, g, a]) => ({ k, gp, g, a })) }));
+  seasons.push({ s: vc.season, now: true, champ: '', rows: cupSeason(vc) });
+  const best = (f) => { let b = null; for (const S of seasons) for (const r of S.rows) { const v = f(r); if (v > 0 && (!b || v > b.v)) b = { v, k: r.k, s: S.s, now: S.now }; } return b; };
+  return { seasons, goals: best(r => r.g), assists: best(r => r.a), points: best(r => r.g + r.a) };
 }
 function carRecord(gf, ga, me, sim, goals, pens) {
   formWeek(); if (fxNow()) formPush(fxNow().opp, gf < ga ? 'W' : gf > ga ? 'L' : 'D');
@@ -9964,7 +10028,7 @@ $('copy').addEventListener('click', async () => {
   setTimeout(() => { out.textContent = ''; }, 4000);
 });
 if (/[?&]debug\b/.test(location.search)) window.__vr3 = window.__vr2 = { applyStickMeshes, boardText, skateStep, boardsPush, netPush, SK2, SPEEDS, S, st, run, rig, camera, scene, renderer, vig, toast, calibrate, applyLevel, resetRun, buildResult, levelStats, puckFrame, placePuck, nextCurve, setCurve, stickSolve, puckAdvance, STK, PK, EV, CURVES, POWERS, PUCK, BL, makeProfile, curveById, H, hands, crowd, RK, BODY, headQ, shaftM, knobM, PARTS, ROLLS, PA, ASSISTS, LIFTS, hapQ, STA, MENU, rays, menuM, gloveL, gloveR, openMenu, closeMenu, drawMenu, menuRows, setSetting, setKeep, rotateRig, HEADW, HF, ICES, MATE, GOAL, OBST, AIM_T, DR, DFN, SC, scStart, scStop, drillStart, drillStop, teleportTo, othersInit, posePlayer, makePlayer, toWorld, goalFrame, puckAdvance, PA, get runNow() { return run; }, toggleHands, setHands, loGripDist, handsStep, GRAB_R, get handsOne() { return handsOne; }, get grabPend() { return grabPend; }, get keepOn() { return keepOn; }, get bladeM() { return bladeM; }, get stickOn() { return stickOn; }, get bladeSp() { return bladeSp; }, get pClock() { return pClock; }, get skInfo() { return skInfo; }, get audio() { return audio; }, get vigU() { return vigU; } };
-if (window.__vr3) Object.assign(window.__vr3, { carNew, carRecord, cupRows, opsEnsure, drawPhone, phCv, PH, PSV, EV, teamDir, puckFrame, benchGo, scFrame, skReadPass, pinchOn, talkMates, talkTarget, kitWay, BN, MIC, TALKLOG, scNoneBehind, voxBuf, CAR, ROSTER5, benchSwapRavens, benchSkip, celCentre, avAttach, skBody, headMat, FACE, SKSRC, avFile, faceLoad, thinkFrame, lowMan, dumpRace, simScore, sprayStep, scGoal, scSlot, scTargets, netMan, clubR, formAdj, formOf, formWords, scoutLine, croftyScout, clubGk, gkNight, gqAt, GOAL, HOME_ICE, CLUBKIT, paintJersey, GK, gkLoad, gkMake, gkPose, gkAttach, HP, hpLoad, hpMake, hpKitApply, hpRecolor, HPEYE, scCarry, passLane, pmRebuild, PMV, HELMV, kitGeo, setSetting, FACE, faceApply, faceRefresh, faceLoad, sur, fullN, AGMOBJ, carAgm, agmY, agmLeave, speechPick, speechFit, speechKind, SPEECH, spiritApply, GOAL, GOALIES, CLUBS, otStart, soStart, soResult, scPeriodEnd, callsFrame, LADS, scFaceoff, foSk, DFN, drillRep, GX, BLUEL, scGap, scRoles, GX, BLUEL, scGap, scRoles, SHOT, REL, passModeCheck, callForPuck, CALL, skBlade, PUBP, PUB, carPub, carPubLeave, pubFrame, croftyLines, carNews, passHelp, DEFAULT_LU, carNowText, setStick: v => { stickOn = v; }, humanHas, humanBlade, SD, SDLIB, sdStart, sdFrame, drillStart, DRILLS, MYCALL, myCall, KB, kbType, kbSend, PSV, HOME, carCredit, crofPlays, carThreadOther, rtOf, progSeason, oppRoster, oppApply, oppDanger, diffNow, diffSet, DIFFS, ageOf, seasonName, seasonShort, histMerge, histLoad, talonRows, ACH, achCheck, achGame, trophies, homeShelf, SHELF, phAch, wlNew, wlWeek, wlTraining, wlVerdict, wlSign, wlRelease, wlSigned, wlCount, isRecruit, phWL, rosterApply, rnP, ratingOf, myRoleCheck, phRole, ratAdj, MYROLE_GOALS, ROLE_GROUPS, ROLEQ, sysOf, sysD, roleOf, chemOf, chemAdd, chemLine, chemAfterGame, sysPrep, legsOf, legsAdd, IQ, iqReset, iqFrame, iqScore, iqAfterGame, phSys, phIQ, scSlot, scDecide, milCheck, milSnap, milTot, HL, HLR, RP, hlRecord, hlMark, hlFinish, hlPack, rpStart, rpStop, rpFrame, rpView, phHigh, scGoal, perLen, tourNew, tourNext, tourFx, tourAdvance, tourRecord, tourAwards, tourTable, phTour, carRecord, carGameSim, fxNow, carGo, lnCur, lnBench, lnSwap, lnApply, lnPress, lnMove, lnRelease, phLines, PRAY, croftyLines, tonightNames, carGameDone, carGameGo, carNextWeek, carNew, spWeek, spStatus, spNudge, spCounts, spBuild, spApply, spRestore, spTruth, capAuto, LAUTO, phSpond, scSpace, interceptHelp, blobFrame, ALLP, BLOB, penEnforce, penDrewFouls, penBump, penCall, penOut, grpSwap, scDrop, skillQ, bodyHuman, STAM, SPR, sprintGo, stamFrame, stamSpeed, foTaker, shoutWhat, aiBurst, scDropWin,  protArm, protArmFrame, setOne: v => { handsOne = v; }, skCanPick, STA, humanBlade, sandboxHome, scPeriodEnd, HELM, PEN, PROT, penFoul, penSkip, protShield, setFar, kitWay, lettersFor, capText, CAPS, PH, PSV, drawPhone, phCv, AV, avFile, avLoad, lookFor, applyLook, LIFE, ROOMP, roomPlayer, offIce, mouthAmp, benchSkip, grpOn, scLines, drillEndX: () => drillEnd(), carNextX: () => carNext(), pubLineX: (P, t) => pubLine(P, t), TALKX: TALK, AI2, skShow, laneOpen, skBlade, teamDir, roomReact, roomTalkText, roomBanter, MIC, STK, frameFrom, copyFrame, resetPuck, tipZone, carRoom, roomLeave, roomFrame, roomTeamTalk, ROOMP, RM, ROOM, roomWbCanvas: () => roomWbC, roomDoorCanvas: () => roomDoorC, carReset, fdFace, BOT, FD, FDRILLS, DBD, pvOpen, pvClose, pvDraw, pvSim, pvCanvas: () => pvCv, pubBtnM, pubSignM, panelRay, rays, fdFrame, carOpenThread, contactsList, thGet, phCanvas: () => phCv, menuCanvas: () => menuCv, carTrainDoneT: carTrainDone, drillStop, DR, CAR, PH, carNew, carEnter, carHub, carGo, carRecord, carNextWeek, carGameSim, drawPhone, phoneSend, carThreadDone, carTrainGo, carGameGo, lineSet, menuRows, drawMenu, MENU, randomFx, scGoal, teamDir, OPPS, SKP, fxSkill, fxLineup, fxLoad, getFX: () => FX, setFX: f => { FX = f; }, scFaceoff, RN, talkFrame, HEADW, talkMates, H, S, BN, CROF, BNG, benchGo, benchFrame, croftySay, benchRefresh, lineupUI, TALK, micChunkT: a => micChunk(a), MIC, RN, micSend, micCut, wavB64, talkTarget, voiceCommand, replyAudio, talkTimes, brainSession, rosterApply, talkCtx, careerDone, VOX, voxLoad, careerCode, myCall, MYCALL, makePlayer, posePlayer, say, TALK, bodyAI, aiSkate, goalHomes, OH, scRules, placePuckOnBlade, hudFrame, HUDS, setHands, puckFrame, pkEffects, SKP, CALL, callForPuck, nearestDot, g2Show, drillAI, hudDraw, PILE, MC, mountCalStart, pivotSolve, mountOn, mountY: () => { mountDReq = true; STK.calReq = true; } });
+if (window.__vr3) Object.assign(window.__vr3, { cupArchive, cupRecords, cupAllTime, carNew, carRecord, cupRows, opsEnsure, drawPhone, phCv, PH, PSV, EV, teamDir, puckFrame, benchGo, scFrame, skReadPass, pinchOn, talkMates, talkTarget, kitWay, BN, MIC, TALKLOG, scNoneBehind, voxBuf, CAR, ROSTER5, benchSwapRavens, benchSkip, celCentre, avAttach, skBody, headMat, FACE, SKSRC, avFile, faceLoad, thinkFrame, lowMan, dumpRace, simScore, sprayStep, scGoal, scSlot, scTargets, netMan, clubR, formAdj, formOf, formWords, scoutLine, croftyScout, clubGk, gkNight, gqAt, GOAL, HOME_ICE, CLUBKIT, paintJersey, GK, gkLoad, gkMake, gkPose, gkAttach, HP, hpLoad, hpMake, hpKitApply, hpRecolor, HPEYE, scCarry, passLane, pmRebuild, PMV, HELMV, kitGeo, setSetting, FACE, faceApply, faceRefresh, faceLoad, sur, fullN, AGMOBJ, carAgm, agmY, agmLeave, speechPick, speechFit, speechKind, SPEECH, spiritApply, GOAL, GOALIES, CLUBS, otStart, soStart, soResult, scPeriodEnd, callsFrame, LADS, scFaceoff, foSk, DFN, drillRep, GX, BLUEL, scGap, scRoles, GX, BLUEL, scGap, scRoles, SHOT, REL, passModeCheck, callForPuck, CALL, skBlade, PUBP, PUB, carPub, carPubLeave, pubFrame, croftyLines, carNews, passHelp, DEFAULT_LU, carNowText, setStick: v => { stickOn = v; }, humanHas, humanBlade, SD, SDLIB, sdStart, sdFrame, drillStart, DRILLS, MYCALL, myCall, KB, kbType, kbSend, PSV, HOME, carCredit, crofPlays, carThreadOther, rtOf, progSeason, oppRoster, oppApply, oppDanger, diffNow, diffSet, DIFFS, ageOf, seasonName, seasonShort, histMerge, histLoad, talonRows, ACH, achCheck, achGame, trophies, homeShelf, SHELF, phAch, wlNew, wlWeek, wlTraining, wlVerdict, wlSign, wlRelease, wlSigned, wlCount, isRecruit, phWL, rosterApply, rnP, ratingOf, myRoleCheck, phRole, ratAdj, MYROLE_GOALS, ROLE_GROUPS, ROLEQ, sysOf, sysD, roleOf, chemOf, chemAdd, chemLine, chemAfterGame, sysPrep, legsOf, legsAdd, IQ, iqReset, iqFrame, iqScore, iqAfterGame, phSys, phIQ, scSlot, scDecide, milCheck, milSnap, milTot, HL, HLR, RP, hlRecord, hlMark, hlFinish, hlPack, rpStart, rpStop, rpFrame, rpView, phHigh, scGoal, perLen, tourNew, tourNext, tourFx, tourAdvance, tourRecord, tourAwards, tourTable, phTour, carRecord, carGameSim, fxNow, carGo, lnCur, lnBench, lnSwap, lnApply, lnPress, lnMove, lnRelease, phLines, PRAY, croftyLines, tonightNames, carGameDone, carGameGo, carNextWeek, carNew, spWeek, spStatus, spNudge, spCounts, spBuild, spApply, spRestore, spTruth, capAuto, LAUTO, phSpond, scSpace, interceptHelp, blobFrame, ALLP, BLOB, penEnforce, penDrewFouls, penBump, penCall, penOut, grpSwap, scDrop, skillQ, bodyHuman, STAM, SPR, sprintGo, stamFrame, stamSpeed, foTaker, shoutWhat, aiBurst, scDropWin,  protArm, protArmFrame, setOne: v => { handsOne = v; }, skCanPick, STA, humanBlade, sandboxHome, scPeriodEnd, HELM, PEN, PROT, penFoul, penSkip, protShield, setFar, kitWay, lettersFor, capText, CAPS, PH, PSV, drawPhone, phCv, AV, avFile, avLoad, lookFor, applyLook, LIFE, ROOMP, roomPlayer, offIce, mouthAmp, benchSkip, grpOn, scLines, drillEndX: () => drillEnd(), carNextX: () => carNext(), pubLineX: (P, t) => pubLine(P, t), TALKX: TALK, AI2, skShow, laneOpen, skBlade, teamDir, roomReact, roomTalkText, roomBanter, MIC, STK, frameFrom, copyFrame, resetPuck, tipZone, carRoom, roomLeave, roomFrame, roomTeamTalk, ROOMP, RM, ROOM, roomWbCanvas: () => roomWbC, roomDoorCanvas: () => roomDoorC, carReset, fdFace, BOT, FD, FDRILLS, DBD, pvOpen, pvClose, pvDraw, pvSim, pvCanvas: () => pvCv, pubBtnM, pubSignM, panelRay, rays, fdFrame, carOpenThread, contactsList, thGet, phCanvas: () => phCv, menuCanvas: () => menuCv, carTrainDoneT: carTrainDone, drillStop, DR, CAR, PH, carNew, carEnter, carHub, carGo, carRecord, carNextWeek, carGameSim, drawPhone, phoneSend, carThreadDone, carTrainGo, carGameGo, lineSet, menuRows, drawMenu, MENU, randomFx, scGoal, teamDir, OPPS, SKP, fxSkill, fxLineup, fxLoad, getFX: () => FX, setFX: f => { FX = f; }, scFaceoff, RN, talkFrame, HEADW, talkMates, H, S, BN, CROF, BNG, benchGo, benchFrame, croftySay, benchRefresh, lineupUI, TALK, micChunkT: a => micChunk(a), MIC, RN, micSend, micCut, wavB64, talkTarget, voiceCommand, replyAudio, talkTimes, brainSession, rosterApply, talkCtx, careerDone, VOX, voxLoad, careerCode, myCall, MYCALL, makePlayer, posePlayer, say, TALK, bodyAI, aiSkate, goalHomes, OH, scRules, placePuckOnBlade, hudFrame, HUDS, setHands, puckFrame, pkEffects, SKP, CALL, callForPuck, nearestDot, g2Show, drillAI, hudDraw, PILE, MC, mountCalStart, pivotSolve, mountOn, mountY: () => { mountDReq = true; STK.calReq = true; } });
 })();
 </script>
 
