@@ -2922,7 +2922,8 @@ KIT.ready = Promise.all(Object.entries(KIT_IMG).map(([k, src]) => new Promise(re
 const KC = { purple: '#383c61', black: '#0c0c10', navy: '#2f335d', white: '#f3f3f5', gold: '#c9a54e' };
 const oppInit = () => { const n = (SC.fx && SC.fx.opp) || oppN() || 'Visitors'; const w = n.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean); return (w.length > 1 ? w.map(x => x[0]).join('') : n.slice(0, 3)).toUpperCase().slice(0, 3); };
 function kitWay(team) {
-  const home = !(SC.fx && SC.fx.home === false);                       // purple at home, white away
+  let gfx = SC.fx; if (!SC.on) { try { if (CAR.place === 'room' && CAR.vc) gfx = fxNow(); } catch (e) { } }
+  const home = !(gfx && gfx.home === false);                           // purple at home, white away (in the dressing room too)
   if (team === 'ravens') return home
     ? { key: 'RH', base: KC.purple, yoke: KC.black, sleeve: KC.black, cuff: KC.purple, stripe: KC.purple, collar: KC.white, hem: KC.black, num: KC.white, edge: KC.black, name: KC.white, letter: KC.white, crest: 'crestH', helmet: 0x141417, pants: 0x101013, glove: 0x16161b, trim: 0x383c61, sock: 'ravens' }
     : { key: 'RA', base: KC.white, yoke: KC.purple, sleeve: KC.purple, cuff: KC.black, stripe: KC.purple, collar: KC.black, hem: KC.black, num: KC.purple, edge: KC.black, name: KC.black, letter: KC.black, crest: 'crestA', helmet: 0xf0f0f2, pants: 0x101013, glove: 0x16161b, trim: 0x383c61, sock: 'ravens' };
@@ -2967,7 +2968,7 @@ const CLUBKIT = {
   'Edinburgh Phoenix': { d: { b: CKB, y: CKB, p: null, c: '#c8202f', hs: [['#c8202f', 0.04], ['#f2c230', 0.015], [CKW, 0.015]], ss: [['#c8202f', 0.04], ['#f2c230', 0.015], [CKW, 0.015]], n: CKW, e: '#c8202f', pa: CKB, so: [CKB, '#c8202f', '#f2c230'], star: 1 },
     w: { b: CKW, y: CKW, p: null, c: CKB, hs: [[CKB, 0.045], ['#f2c230', 0.015], ['#c8202f', 0.03]], ss: [[CKB, 0.045], ['#f2c230', 0.015], ['#c8202f', 0.03]], n: CKB, e: '#c8202f', nm: CKB, pa: CKB, so: [CKW, CKB, '#c8202f'] } },
   'Edinburgh Stingers': { d: { b: '#f5d10f', y: CKB, sh: 0.2, p: null, c: CKB, hs: [[CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022]], ss: [[CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022]], n: CKB, e: CKW, pa: CKB, so: ['#f5d10f', CKB, CKB] },
-    w: { b: CKB, y: '#f5d10f', sh: 0.2, p: null, c: '#f5d10f', hs: [['#f5d10f', 0.022], [CKB, 0.02], ['#f5d10f', 0.022], [CKB, 0.02], ['#f5d10f', 0.022]], ss: [['#f5d10f', 0.022], [CKB, 0.02], ['#f5d10f', 0.022], [CKB, 0.02], ['#f5d10f', 0.022]], n: '#f5d10f', e: CKB, pa: CKB, so: [CKB, '#f5d10f', '#f5d10f'], star: 1 } },
+    w: { b: CKW, y: CKB, sh: 0.2, p: null, c: CKB, hs: [[CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022]], ss: [[CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022], ['#f5d10f', 0.02], [CKB, 0.022]], n: CKB, e: '#f5d10f', nm: CKB, pa: CKB, so: [CKW, CKB, '#f5d10f'], star: 1 } },
   'Galloway Grizzlies': { d: { b: '#1f2a52', y: '#1f2a52', p: null, c: '#e8b030', hs: P3('#e8b030', CKW), ss: P3('#e8b030', CKW), n: CKW, e: '#e8b030', pa: CKB, so: ['#1f2a52', '#e8b030', CKW], star: 1 },
     w: { b: CKW, y: CKW, p: null, c: '#1f2a52', hs: [['#1f2a52', 0.035], ['#e8b030', 0.025], ['#1f2a52', 0.035]], ss: [['#1f2a52', 0.035], ['#e8b030', 0.025], ['#1f2a52', 0.035]], n: '#1f2a52', e: '#e8b030', nm: '#1f2a52', pa: CKB, so: [CKW, '#1f2a52', '#e8b030'] } },
   'Hamilton Hawks': { d: { b: CKB, y: CKB, p: null, c: '#e8343a', pat: 'digital', pc: '#9a1c22', ss: [['#9a1c22', 0.05]], n: '#e8343a', e: CKB, nm: '#e8343a', pa: CKB, so: [CKB, '#e8343a', '#e8343a'] },
@@ -5577,6 +5578,25 @@ function skBobble(s, Q) {                                               // a har
   PK.vx = s.vx + (vx * c - vz * sn) * k; PK.vz = s.vz + (vx * sn + vz * c) * k; s.cool = 0.45; s.why = 'bobbled it';
   return true;
 }
+function skReadPass(s, Q) {                                            // a pass by the other team going past him: he has to read it and get his stick there, and not every one sticks
+  if (!PK.lastT || PK.lastT === s.team) return false;
+  const relT = PK.lastT === 'ravens' && !humanHas() && pClock - (PK.htouch || -9) < 2.5 ? PK.htouch : (PK.aiRel || -9);   // Drew's pass, or one of theirs (not a faceoff draw or a poke)
+  if (!(pClock - relT < 2.5)) return false;
+  const pv = Math.hypot(PK.vx, PK.vz), rel = Math.hypot(PK.vx - s.vx, PK.vz - s.vz); if (pv < 5 || rel < 5) return false;
+  if (s.icK === relT) return s.icMiss;                                  // one read per pass
+  s.icK = relT;
+  const [bx, bz] = skBlade(s), since = pClock - relT, line = Math.abs((PK.vx * (bz - PK.z) - PK.vz * (bx - PK.x)) / pv);   // how far off his blade the puck's line runs
+  const dx = PK.x - s.x, dz = PK.z - s.z, dl = Math.hypot(dx, dz) || 1, facing = (s.fx * dx + s.fz * dz) / dl;
+  const p = clamp(1.25 - rel / 30, 0.35, 0.92) * clamp(0.55 + since * 1.5, 0.55, 1) * clamp(1 - (line - 0.25) * 1.4, 0.45, 1) * lerp(0.8, 1.08, clamp(Q.sk || 0.5, 0, 1)) * (facing > 0.3 ? 1 : 0.7) * (window.__ICP != null ? window.__ICP : 1);
+  s.icMiss = Math.random() >= p;
+  if (window.__ICS) { window.__ICS.n++; if (s.icMiss) window.__ICS.miss++; (window.__ICS.L = window.__ICS.L || []).push([+rel.toFixed(1), +since.toFixed(2), +line.toFixed(2), +facing.toFixed(2), +p.toFixed(2)]); }
+  if (s.icMiss) {
+    s.why = 'missed the pass';
+    if (line < 0.4 && Math.random() < 0.45) { const a = (Math.random() - 0.5) * 0.7, c = Math.cos(a), sn = Math.sin(a), k = 0.6 + Math.random() * 0.2, vx = PK.vx, vz = PK.vz;   // got a piece of it
+      PK.vx = (vx * c - vz * sn) * k; PK.vz = (vx * sn + vz * c) * k; EV.push({ k: 'mpass', v: 3, x: PK.x, y: PK.y, z: PK.z }); s.why = 'got a piece of it'; }
+  }
+  return s.icMiss;
+}
 function skCanPick(s) {
   if (SC.on && (SC.foH || SC.foWait)) return false;                                    // the puck's just dropped between you and him
   const [bx, bz] = skBlade(s);
@@ -5594,7 +5614,7 @@ function skGlue(s) { const dr = Math.sin(pClock * 8 + s.x) * 0.1, [qx, qz] = skB
 function skRelease(s, tx, tz, spd, vy, err) {          // puck off his blade toward a point
   if (window.__REL) window.__REL.push({ t: pClock, team: s.team, act: s.act, dump: !!s.dumpT, role: s.role, num: s.num, x: s.x, z: s.z, tx, tz, spd, err });
   const [bx, bz] = skBlade(s), a = Math.atan2(tz - bz, tx - bx) + (Math.random() - 0.5) * 2 * err;
-  PK.x = bx; PK.z = bz; PK.y = PUCK.HH + (vy > 0 ? 0.002 : 0); PK.vx = Math.cos(a) * spd; PK.vz = Math.sin(a) * spd; PK.vy = vy; PK.cr = 0; PK.sh = 0; PK.touch = pClock; PK.soft = false; PK.rel = pClock + 0.08;
+  PK.x = bx; PK.z = bz; PK.y = PUCK.HH + (vy > 0 ? 0.002 : 0); PK.vx = Math.cos(a) * spd; PK.vz = Math.sin(a) * spd; PK.vy = vy; PK.cr = 0; PK.sh = 0; PK.touch = pClock; PK.aiRel = pClock; PK.soft = false; PK.rel = pClock + 0.08;
   s.has = false; s.cool = 0.45; s.act = ''; PK.lastT = s.team; EV.push({ k: 'mpass', v: spd, x: bx, y: PUCK.HH, z: bz });
 }
 // shot kinds: wrist (the default), snap (quick, when he's under pressure), slap (big wind-up from distance with time: hard, wild, and you can see
@@ -6514,14 +6534,19 @@ function scGap(s, carrier, dir, gmin) {                                  // betw
 }
 // a D never lets a man get in behind him: anyone on his side (the puck carrier included) level with him or close to it and coming at speed, he
 // drops off early enough to stay goal-side, the carrier with a bigger cushion. Where the man is going matters more than where he is.
+function pinchOn(s) {                                                   // how far a D at the offensive blue line will step up to keep the puck in (0: he won't)
+  if (s.role !== 'D') return 0; const dm = sysD(s); return (dm === 'active' ? 8.5 : dm === 'home' ? 5 : 7) * (s.team === 'ravens' ? 1.25 : 1) * (window.__PINCH != null ? window.__PINCH : 1);
+}
 function scNoneBehind(s, t, carrier, dir) {
   const rushIn = carrier && dir * PK.x > -GX + 9 && -dir * (carrier === 'human' ? S.vx : carrier.vx) > 3;
   if (dir * PK.x < -BLUEL && !rushIn) return t;                         // our end: zone coverage (unless he's still coming at speed)
   const opp = SC.sk.filter(o => o.team !== s.team && !o.chg && o.role !== 'G').map(o => [o.x, o.z, o.vx, o.vz, o === carrier]);
   if (!BN.on && s.team === 'visitors') opp.push([H.x, H.z, S.vx, S.vz, carrier === 'human']);
   const su = dir * s.x; let tu = dir * t[0], tz = t[1], hit = false;
+  const atLine = pinchOn(s) > 0 && dir * PK.x > BLUEL - 0.5 && su > BLUEL - 2.5;     // the puck's still in their end and I'm at the line: hold it, don't back off from anyone still in there
   for (const [x, z, vx, vz, hasIt] of opp) {
     const u = dir * x, au = -dir * vx;
+    if (atLine && (hasIt ? SC.press[s.team] === s : u > su - 1)) continue;
     if (Math.abs(z - s.z) > 8 || (Math.sign(z) !== Math.sign(s.z) && Math.abs(z) > 2.5 && Math.abs(s.z) > 2.5)) continue;   // his side only
     if (au < 1.5 || u > su + 7) continue;                                  // not going anywhere, or a long way off
     const lu = u - au * 1.6, want = Math.max(-GX + 4, lu - (hasIt ? 2.4 + 0.25 * Math.hypot(vx, vz) : 2.2));
@@ -6692,7 +6717,8 @@ function scRoles(carrier, carrierTeam) {
     const mine = SC.sk.filter(s => s.team === team && !s.chg), dir = teamDir(team), Q = team === 'visitors' && SC.Qopp ? SC.Qopp : (team === 'ravens' ? SC.Qr : SC.Qv) || ravensQ();
     if (!carrier) {
       let b = null, bc = 99;
-      for (const s of mine) { const p = intercept(s, Q), c = ttp(s, p[0], p[1], Q) + (s.role === 'D' && dir * p[0] > 0 ? 0.8 : 0) - (SC.chase[team] === s ? 0.3 : 0); if (c < bc) { bc = c; b = s; } }
+      for (const s of mine) { const p = intercept(s, Q), pu0 = dir * p[0], dPen = s.role !== 'D' || pu0 <= 0 ? 0 : pinchOn(s) && pu0 < BLUEL + 7 && dir * s.x > BLUEL - 3 ? -0.2 : 0.8;   // a D at the line goes for a puck near it: keep it in
+        const c = ttp(s, p[0], p[1], Q) + dPen - (SC.chase[team] === s ? 0.3 : 0); if (c < bc) { bc = c; b = s; } }
       if (team === 'ravens' && !BN.on) { const p = pkPath()[10]; if (Math.hypot(p[0] - H.x, p[1] - H.z) / 6 < bc - 0.3) b = null; }   // you're closer: it's yours
       SC.chase[team] = b; SC.press[team] = null;
     } else if (carrierTeam !== team) {
@@ -6700,6 +6726,8 @@ function scRoles(carrier, carrierTeam) {
       let b = null, bc = 99;
       for (const s of mine) {
         const d = Math.hypot(cx - s.x, cz - s.z), behind = dir * (s.x - cx) > 1.5;                // a forward who's beaten (behind the play) can still chase
+        const pinch = s.role === 'D' && cu > BLUEL - 0.5 && cu < BLUEL + 9 && dir * s.x > BLUEL - 3 && dir * (s.x - cx) < 1 && (!s.ln || Math.sign(dir * cz) === s.ln || Math.abs(cz) < 4) && d < pinchOn(s);
+        if (pinch) { const c = d - 1 - (SC.press[team] === s ? 1.5 : 0); if (c < bc) { bc = c; b = s; } s.pinchT = pClock; continue; }   // he's trying to get it out past me at the line: step up and keep it in
         if (s.role === 'D' && !inZone && d > (sysOf(team).fc === 'aggressive' ? 4.5 : 3)) continue;
         if (s.role === 'D' && !inZone && -dir * (carrier === 'human' ? S.vx : carrier.vx) > 3.5 && -dir * s.vx < 2.5 && d > 1.6) continue;   // he's flying at me and I'm standing: drop off, don't lunge   // D keep their gap in the neutral zone (they step up when he's close)
         if (sysOf(team).fc === 'trap' && cu > BLUEL && s.role !== 'D' && d > 6) continue;             // the trap: nobody chases him round his own end
@@ -6793,7 +6821,7 @@ function scFrame(dt) {
   }
   for (const s of SC.sk) {
     if (stopped) continue;
-    if (!carrier && SC.pause <= 0 && !s.chg && !(SC.dOff && SC.dOff.team === s.team && teamDir(s.team) * s.x > BLUEL) && skCanPick(s)) { if (skBobble(s, qf(s))) continue; skPick(s); carrier = s; }   // (offside players in the zone leave it)
+    if (!carrier && SC.pause <= 0 && !s.chg && !(SC.dOff && SC.dOff.team === s.team && teamDir(s.team) * s.x > BLUEL) && skCanPick(s)) { if (skReadPass(s, qf(s)) || skBobble(s, qf(s))) continue; skPick(s); carrier = s; }   // (offside players in the zone leave it)
     if (s.has) {
       if (skAct(s, dt, qf(s))) carrier = null;
       else if (s.act !== 'shoot' && s.act !== 'pass' && s.dec <= 0) { s.dec = qf(s).dec * (1.1 + Math.random() * 0.8); scDecide(s, qf(s)); if (s.act === 'pass' && s.team === 'ravens' && called()) s.actT = 0.12; }
@@ -6950,7 +6978,8 @@ function voxBuf(P, buf, rate, gain, at) {                                    // 
     const y = 1.7 * (P.hgt || 1); if (pn.positionX) { pn.positionX.value = P.s.x; pn.positionY.value = y; pn.positionZ.value = P.s.z; } else pn.setPosition(P.s.x, y, P.s.z);
     const an = ctx.createAnalyser(); an.fftSize = 256; src.connect(g); g.connect(an); an.connect(pn); pn.connect(ctx.destination); src.start(at || 0);
     { const t0 = Math.max(ctx.currentTime, at || 0); (P.voxQ = P.voxQ || []).push({ an, t0, t1: t0 + buf.duration / rate }); P.voxQ.sort((a, b) => a.t0 - b.t0); }
-    MIC.gate = Math.max(MIC.gate, nowS() + Math.max(0, (at || 0) - ctx.currentTime) + buf.duration / rate + 0.3);       // the mic doesn't take his voice for yours
+    const near = at != null || Math.hypot(P.s.x - HEADW.x, P.s.z - HEADW.z) < 6 || (playLive() && !BN.on);   // on the bench or off the ice, a shout from out on the ice doesn't shut the mic or cut you off
+    if (near) MIC.gate = Math.max(MIC.gate, nowS() + Math.max(0, (at || 0) - ctx.currentTime) + buf.duration / rate + 0.3);       // the mic doesn't take his voice for yours
     return buf.duration / rate;
   } catch (e) { return 0; }
 }
@@ -7079,8 +7108,10 @@ function rosterLoad() {
 }
 // finished games and drills go to the server; if it can't be reached they wait on the headset and go next time
 const SQKEY = 'ravens-vr3-sendq';
+const TALKLOG = [];                                                      // how talking out loud went since the last upload (where, what was heard, did anyone answer), so problems show up in the session list
 function brainSession(o) {
   if (!st.brainUrl) return;
+  if (TALKLOG.length) o.talk = TALKLOG.splice(0).slice(-20);
   o.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); o.at = new Date().toISOString();
   let q = []; try { q = JSON.parse(localStorage.getItem(SQKEY) || '[]'); } catch (e) { }
   q.push(o); try { localStorage.setItem(SQKEY, JSON.stringify(q.slice(-30))); } catch (e) { }
@@ -7185,7 +7216,7 @@ const _tf = new THREE.Vector3();
 function talkMates() {
   if (CAR.place === 'pub') return PUBP.slice(0, CAR.pubN);
   if (CAR.place === 'room') return ROOMP.slice(0, RM.n).filter(o => o.p.root.visible).concat(RM.crof ? [RM.crof] : []);
-  const L = (SC.on ? SC.lines.ravens.flat() : DR.on ? (DR.sk || []) : []).filter(q => q.team === 'ravens' && (q.vis || q.bench) && q.p && q.p.name);
+  const L = (SC.on ? SC.lines.ravens.flat() : DR.on ? (DR.sk || []) : []).filter(q => q.team === 'ravens' && (SC.on && BN.on ? q.bench : (q.vis || q.bench)) && q.p && q.p.name);   // on the bench: the lads beside you
   if (SC.on && CROF.on && CROF.p && !crofPlays()) L.push({ team: 'ravens', vis: true, p: CROF.p, x: CROF.x, z: CROF.z, coach: true });
   return L;
 }
@@ -7238,9 +7269,10 @@ async function micSend(pcm) {
       for (;;) { const { value, done } = await rd.read(); if (value) buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l) on(JSON.parse(l)); } if (done) break; }
       if (buf.trim()) on(JSON.parse(buf));
     } else on(await r.json());                                           // an older server: one answer
-  } catch (e) { if (P) bubbleClear(P); toast('Could not reach your server: ' + (e.name === 'AbortError' ? 'too slow' : e.message), 3); run.talkErr = String(e.message || e); }
+  } catch (e) { if (P) bubbleClear(P); toast('Could not reach your server: ' + (e.name === 'AbortError' ? 'too slow' : e.message), 3); run.talkErr = rec.err = String(e.message || e); }
   clearTimeout(tm);
-  rec.ms = Math.round((nowS() - t0) * 1000); MIC.last = rec; run.talk = run.talk || []; run.talk.push(rec); MENU.dirty = true;
+  rec.ms = Math.round((nowS() - t0) * 1000); MIC.last = rec;
+  TALKLOG.push({ at: CAR.place || (SC.on ? (BN.on ? 'bench' : 'ice') : DR.on ? 'drill' : 'rink'), to: to || '-', i: rec.intent || '', h: String(rec.heard || '').slice(0, 50), rep: rec.tReply !== undefined, ms: rec.ms, e: rec.err || undefined }); if (TALKLOG.length > 40) TALKLOG.shift(); run.talk = run.talk || []; run.talk.push(rec); MENU.dirty = true;
   await MIC.dq; MIC.busy = false;
 }
 function voiceCommand(c) {
@@ -7253,6 +7285,7 @@ function voiceCommand(c) {
 function replyAudio(P, b64) {                                          // the reply's voice, a sentence at a time, played back to back from his mouth
   const ctx = audio && audio.ctx; if (!b64 || !ctx || !st.sound) { MIC.gate = Math.max(MIC.gate, nowS() + 0.5); return; }
   MIC.dq = MIC.dq.then(() => new Promise(res => {
+    setTimeout(res, 15000);                                              // a clip that never decodes doesn't leave the mic stuck on 'busy'
     try {
       const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
       ctx.decodeAudioData(b, buf => { const at = Math.max(ctx.currentTime + 0.02, MIC.qEnd || 0), d = voxBuf(P, buf, 1, 1.9, at); if (d) { MIC.qEnd = at + d; P.talkT = MIC.qEnd - ctx.currentTime + 0.1; MIC.gate = Math.max(MIC.gate, nowS() + (MIC.qEnd - ctx.currentTime) + 0.4); } res(); }, () => res());
@@ -7820,7 +7853,7 @@ function carPub() {
   stickOn = false; showStick(false); for (const k of ['left', 'right']) { const g0 = hands[k] && hands[k].grip.children[0]; if (g0) g0.visible = true; }
   teleportTo(PUB.x - 1.2, PUB.z + 0.55, -Math.PI / 2);
   toast((soc ? 'Social night. ' : 'The pub. ') + 'Look at someone and speak. Press Y when you want to head home', 4);
-  setTimeout(() => { if (CAR.place === 'pub' && PUBP[0]) pubLine(PUBP[0].p, soc ? '(Drew arrives for the team social night and joins you at the table. Greet him.)' : '(Drew has just walked into the pub after tonight\'s game and joined you at the table. Greet him and say something about the game.)'); }, 1800);
+  setTimeout(() => { if (CAR.place === 'pub' && PUBP[0]) pubLine(PUBP[0].p, soc ? '(Drew arrives for the team social night and joins you at the table. Greet him.)' : '(Drew has just walked into the pub after tonight\'s game and joined you at the table. Greet him and say something about the game.)', true); }, 1800);
 }
 const SCN = [];                                                          // the last few things said out loud off the ice (who: what)
 const scnAdd = (n, t) => { if (t) { SCN.push(firstN(n || '') + ': "' + String(t).slice(0, 140) + '"'); if (SCN.length > 8) SCN.shift(); } };
@@ -7832,13 +7865,13 @@ async function playReply(P, text, b64) {                               // one of
   if (voice) { replyAudio(P, b64); await MIC.dq; }
   else await new Promise(r => setTimeout(r, 900 + text.length * 50));
 }
-async function pubLine(P, typed) {                                       // one of the lads says something, out loud
-  if (!brainOK() || !P || MIC.busy) return;
-  MIC.busy = true; say(P, '...', { force: true, quiet: true, hold: 6 });
+async function pubLine(P, typed, drop) {                                 // one of the lads says something, out loud (drop: unless Drew starts talking first)
+  if (!brainOK() || !P || MIC.busy || (drop && MIC.npc)) return;
+  const sent0 = MIC.sent; if (drop) MIC.npc = true; else MIC.busy = true; say(P, '...', { force: true, quiet: true, hold: 6 });
   let out = '';
-  try { const r = await brainFetch('/talk', { typed, to: P.name, play: false, ctx: talkCtx(), hist: MIC.hist[P.name] || [] }, 20000); if (r && r.quota) quotaNote(); if (r && r.reply) { out = r.reply; scnAdd(P.name, r.reply); (MIC.hist[P.name] = MIC.hist[P.name] || []).push({ role: 'assistant', content: r.reply }); if (CAR.place === 'room') roomCap(P, r.reply); await playReply(P, r.reply, r.audio); } else bubbleClear(P); }
+  try { const r = await brainFetch('/talk', { typed, to: P.name, play: false, ctx: talkCtx(), hist: MIC.hist[P.name] || [] }, 20000); if (r && r.quota) quotaNote(); if (drop && (MIC.sent !== sent0 || MIC.busy)) { if (!MIC.busy && !(P.talkT > 0)) bubbleClear(P); MIC.npc = false; return ''; } if (r && r.reply) { out = r.reply; scnAdd(P.name, r.reply); (MIC.hist[P.name] = MIC.hist[P.name] || []).push({ role: 'assistant', content: r.reply }); if (CAR.place === 'room') roomCap(P, r.reply); await playReply(P, r.reply, r.audio); } else bubbleClear(P); }
   catch (e) { bubbleClear(P); }
-  MIC.busy = false; return out;
+  if (drop) MIC.npc = false; else MIC.busy = false; return out;
 }
 function carPubLeave() {
   if (CAR.place !== 'pub') return; CAR.place = null;
@@ -7919,7 +7952,7 @@ function pubFrame(dt) {
   for (let i = 0; i < CAR.pubN; i++) { const o = PUBP[i], ps = o.p.s; if (o.p.talkT > 0) { ps.lookX = HEADW.x; ps.lookZ = HEADW.z; } else if (Math.random() < dt * 0.3) { const t = PUBP[Math.floor(Math.random() * CAR.pubN)]; ps.lookX = t === o ? HEADW.x : t.x; ps.lookZ = t === o ? HEADW.z : t.z; } posePlayer(o.p, dt); }
   if (CAR.agm && CAR.agm.crof) posePlayer(CAR.agm.crof, dt);
   if (CAR.agm && CAR.agm.ph !== 'chat') CAR.pubT = 0;
-  if (CAR.pubT > 25 && MIC.sent === CAR.pubLastSent && CAR.pubSaid < 3 && nowS() > MIC.gate + 9 && !MIC.busy) { CAR.pubT = 0; CAR.pubSaid++; const o = PUBP[1 + Math.floor(Math.random() * Math.max(1, CAR.pubN - 1))] || PUBP[0]; pubLine(o.p, '(A quiet moment at the table. Say something to Drew, about tonight, the season, or the next game.)'); }
+  if (CAR.pubT > 25 && MIC.sent === CAR.pubLastSent && CAR.pubSaid < 3 && nowS() > MIC.gate + 9 && !MIC.busy && !MIC.npc) { CAR.pubT = 0; CAR.pubSaid++; const o = PUBP[1 + Math.floor(Math.random() * Math.max(1, CAR.pubN - 1))] || PUBP[0]; pubLine(o.p, '(A quiet moment at the table. Say something to Drew, about tonight, the season, or the next game.)', true); }
   if (MIC.sent !== CAR.pubLastSent) { CAR.pubLastSent = MIC.sent; CAR.pubT = 0; CAR.pubSaid++; }
   const leave = () => CAR.agm ? agmY() : carPubLeave(), hits = [{ x: 0, y: 0, w: 512, h: 160, act: leave }];
   const ray2 = h => panelRay(h, pubBtnM, 0.4, 0.156, 512, 200, hits) >= 0 || panelRay(h, pubSignM, 0.9, 0.28, 512, 160, hits) >= 0;
@@ -9901,7 +9934,7 @@ $('copy').addEventListener('click', async () => {
   setTimeout(() => { out.textContent = ''; }, 4000);
 });
 if (/[?&]debug\b/.test(location.search)) window.__vr3 = window.__vr2 = { applyStickMeshes, boardText, skateStep, boardsPush, netPush, SK2, SPEEDS, S, st, run, rig, camera, scene, renderer, vig, toast, calibrate, applyLevel, resetRun, buildResult, levelStats, puckFrame, placePuck, nextCurve, setCurve, stickSolve, puckAdvance, STK, PK, EV, CURVES, POWERS, PUCK, BL, makeProfile, curveById, H, hands, crowd, RK, BODY, headQ, shaftM, knobM, PARTS, ROLLS, PA, ASSISTS, LIFTS, hapQ, STA, MENU, rays, menuM, gloveL, gloveR, openMenu, closeMenu, drawMenu, menuRows, setSetting, setKeep, rotateRig, HEADW, HF, ICES, MATE, GOAL, OBST, AIM_T, DR, DFN, SC, scStart, scStop, drillStart, drillStop, teleportTo, othersInit, posePlayer, makePlayer, toWorld, goalFrame, puckAdvance, PA, get runNow() { return run; }, toggleHands, setHands, loGripDist, handsStep, GRAB_R, get handsOne() { return handsOne; }, get grabPend() { return grabPend; }, get keepOn() { return keepOn; }, get bladeM() { return bladeM; }, get stickOn() { return stickOn; }, get bladeSp() { return bladeSp; }, get pClock() { return pClock; }, get skInfo() { return skInfo; }, get audio() { return audio; }, get vigU() { return vigU; } };
-if (window.__vr3) Object.assign(window.__vr3, { ROSTER5, benchSwapRavens, benchSkip, celCentre, avAttach, skBody, headMat, FACE, SKSRC, avFile, faceLoad, thinkFrame, lowMan, dumpRace, simScore, sprayStep, scGoal, scSlot, scTargets, netMan, clubR, formAdj, formOf, formWords, scoutLine, croftyScout, clubGk, gkNight, gqAt, GOAL, HOME_ICE, CLUBKIT, paintJersey, GK, gkLoad, gkMake, gkPose, gkAttach, HP, hpLoad, hpMake, hpKitApply, hpRecolor, HPEYE, scCarry, passLane, pmRebuild, PMV, HELMV, kitGeo, setSetting, FACE, faceApply, faceRefresh, faceLoad, sur, fullN, AGMOBJ, carAgm, agmY, agmLeave, speechPick, speechFit, speechKind, SPEECH, spiritApply, GOAL, GOALIES, CLUBS, otStart, soStart, soResult, scPeriodEnd, callsFrame, LADS, scFaceoff, foSk, DFN, drillRep, GX, BLUEL, scGap, scRoles, GX, BLUEL, scGap, scRoles, SHOT, REL, passModeCheck, callForPuck, CALL, skBlade, PUBP, PUB, carPub, carPubLeave, pubFrame, croftyLines, carNews, passHelp, DEFAULT_LU, carNowText, setStick: v => { stickOn = v; }, humanHas, humanBlade, SD, SDLIB, sdStart, sdFrame, drillStart, DRILLS, MYCALL, myCall, KB, kbType, kbSend, PSV, HOME, carCredit, crofPlays, carThreadOther, rtOf, progSeason, oppRoster, oppApply, oppDanger, diffNow, diffSet, DIFFS, ageOf, seasonName, seasonShort, histMerge, histLoad, talonRows, ACH, achCheck, achGame, trophies, homeShelf, SHELF, phAch, wlNew, wlWeek, wlTraining, wlVerdict, wlSign, wlRelease, wlSigned, wlCount, isRecruit, phWL, rosterApply, rnP, ratingOf, myRoleCheck, phRole, ratAdj, MYROLE_GOALS, ROLE_GROUPS, ROLEQ, sysOf, sysD, roleOf, chemOf, chemAdd, chemLine, chemAfterGame, sysPrep, legsOf, legsAdd, IQ, iqReset, iqFrame, iqScore, iqAfterGame, phSys, phIQ, scSlot, scDecide, milCheck, milSnap, milTot, HL, HLR, RP, hlRecord, hlMark, hlFinish, hlPack, rpStart, rpStop, rpFrame, rpView, phHigh, scGoal, perLen, tourNew, tourNext, tourFx, tourAdvance, tourRecord, tourAwards, tourTable, phTour, carRecord, carGameSim, fxNow, carGo, lnCur, lnBench, lnSwap, lnApply, lnPress, lnMove, lnRelease, phLines, PRAY, croftyLines, tonightNames, carGameDone, carGameGo, carNextWeek, carNew, spWeek, spStatus, spNudge, spCounts, spBuild, spApply, spRestore, spTruth, capAuto, LAUTO, phSpond, scSpace, interceptHelp, blobFrame, ALLP, BLOB, penEnforce, penDrewFouls, penBump, penCall, penOut, grpSwap, scDrop, skillQ, bodyHuman, STAM, SPR, sprintGo, stamFrame, stamSpeed, foTaker, shoutWhat, aiBurst, scDropWin,  protArm, protArmFrame, setOne: v => { handsOne = v; }, skCanPick, STA, humanBlade, sandboxHome, scPeriodEnd, HELM, PEN, PROT, penFoul, penSkip, protShield, setFar, kitWay, lettersFor, capText, CAPS, PH, PSV, drawPhone, phCv, AV, avFile, avLoad, lookFor, applyLook, LIFE, ROOMP, roomPlayer, offIce, mouthAmp, benchSkip, grpOn, scLines, drillEndX: () => drillEnd(), carNextX: () => carNext(), pubLineX: (P, t) => pubLine(P, t), TALKX: TALK, AI2, skShow, laneOpen, skBlade, teamDir, roomReact, roomTalkText, roomBanter, MIC, STK, frameFrom, copyFrame, resetPuck, tipZone, carRoom, roomLeave, roomFrame, roomTeamTalk, ROOMP, RM, ROOM, roomWbCanvas: () => roomWbC, roomDoorCanvas: () => roomDoorC, carReset, fdFace, BOT, FD, FDRILLS, DBD, pvOpen, pvClose, pvDraw, pvSim, pvCanvas: () => pvCv, pubBtnM, pubSignM, panelRay, rays, fdFrame, carOpenThread, contactsList, thGet, phCanvas: () => phCv, menuCanvas: () => menuCv, carTrainDoneT: carTrainDone, drillStop, DR, CAR, PH, carNew, carEnter, carHub, carGo, carRecord, carNextWeek, carGameSim, drawPhone, phoneSend, carThreadDone, carTrainGo, carGameGo, lineSet, menuRows, drawMenu, MENU, randomFx, scGoal, teamDir, OPPS, SKP, fxSkill, fxLineup, fxLoad, getFX: () => FX, setFX: f => { FX = f; }, scFaceoff, RN, talkFrame, HEADW, talkMates, H, S, BN, CROF, BNG, benchGo, benchFrame, croftySay, benchRefresh, lineupUI, TALK, micChunkT: a => micChunk(a), MIC, RN, micSend, micCut, wavB64, talkTarget, voiceCommand, replyAudio, talkTimes, brainSession, rosterApply, talkCtx, careerDone, VOX, voxLoad, careerCode, myCall, MYCALL, makePlayer, posePlayer, say, TALK, bodyAI, aiSkate, goalHomes, OH, scRules, placePuckOnBlade, hudFrame, HUDS, setHands, puckFrame, pkEffects, SKP, CALL, callForPuck, nearestDot, g2Show, drillAI, hudDraw, PILE, MC, mountCalStart, pivotSolve, mountOn, mountY: () => { mountDReq = true; STK.calReq = true; } });
+if (window.__vr3) Object.assign(window.__vr3, { EV, teamDir, puckFrame, benchGo, scFrame, skReadPass, pinchOn, talkMates, talkTarget, kitWay, BN, MIC, TALKLOG, scNoneBehind, voxBuf, CAR, ROSTER5, benchSwapRavens, benchSkip, celCentre, avAttach, skBody, headMat, FACE, SKSRC, avFile, faceLoad, thinkFrame, lowMan, dumpRace, simScore, sprayStep, scGoal, scSlot, scTargets, netMan, clubR, formAdj, formOf, formWords, scoutLine, croftyScout, clubGk, gkNight, gqAt, GOAL, HOME_ICE, CLUBKIT, paintJersey, GK, gkLoad, gkMake, gkPose, gkAttach, HP, hpLoad, hpMake, hpKitApply, hpRecolor, HPEYE, scCarry, passLane, pmRebuild, PMV, HELMV, kitGeo, setSetting, FACE, faceApply, faceRefresh, faceLoad, sur, fullN, AGMOBJ, carAgm, agmY, agmLeave, speechPick, speechFit, speechKind, SPEECH, spiritApply, GOAL, GOALIES, CLUBS, otStart, soStart, soResult, scPeriodEnd, callsFrame, LADS, scFaceoff, foSk, DFN, drillRep, GX, BLUEL, scGap, scRoles, GX, BLUEL, scGap, scRoles, SHOT, REL, passModeCheck, callForPuck, CALL, skBlade, PUBP, PUB, carPub, carPubLeave, pubFrame, croftyLines, carNews, passHelp, DEFAULT_LU, carNowText, setStick: v => { stickOn = v; }, humanHas, humanBlade, SD, SDLIB, sdStart, sdFrame, drillStart, DRILLS, MYCALL, myCall, KB, kbType, kbSend, PSV, HOME, carCredit, crofPlays, carThreadOther, rtOf, progSeason, oppRoster, oppApply, oppDanger, diffNow, diffSet, DIFFS, ageOf, seasonName, seasonShort, histMerge, histLoad, talonRows, ACH, achCheck, achGame, trophies, homeShelf, SHELF, phAch, wlNew, wlWeek, wlTraining, wlVerdict, wlSign, wlRelease, wlSigned, wlCount, isRecruit, phWL, rosterApply, rnP, ratingOf, myRoleCheck, phRole, ratAdj, MYROLE_GOALS, ROLE_GROUPS, ROLEQ, sysOf, sysD, roleOf, chemOf, chemAdd, chemLine, chemAfterGame, sysPrep, legsOf, legsAdd, IQ, iqReset, iqFrame, iqScore, iqAfterGame, phSys, phIQ, scSlot, scDecide, milCheck, milSnap, milTot, HL, HLR, RP, hlRecord, hlMark, hlFinish, hlPack, rpStart, rpStop, rpFrame, rpView, phHigh, scGoal, perLen, tourNew, tourNext, tourFx, tourAdvance, tourRecord, tourAwards, tourTable, phTour, carRecord, carGameSim, fxNow, carGo, lnCur, lnBench, lnSwap, lnApply, lnPress, lnMove, lnRelease, phLines, PRAY, croftyLines, tonightNames, carGameDone, carGameGo, carNextWeek, carNew, spWeek, spStatus, spNudge, spCounts, spBuild, spApply, spRestore, spTruth, capAuto, LAUTO, phSpond, scSpace, interceptHelp, blobFrame, ALLP, BLOB, penEnforce, penDrewFouls, penBump, penCall, penOut, grpSwap, scDrop, skillQ, bodyHuman, STAM, SPR, sprintGo, stamFrame, stamSpeed, foTaker, shoutWhat, aiBurst, scDropWin,  protArm, protArmFrame, setOne: v => { handsOne = v; }, skCanPick, STA, humanBlade, sandboxHome, scPeriodEnd, HELM, PEN, PROT, penFoul, penSkip, protShield, setFar, kitWay, lettersFor, capText, CAPS, PH, PSV, drawPhone, phCv, AV, avFile, avLoad, lookFor, applyLook, LIFE, ROOMP, roomPlayer, offIce, mouthAmp, benchSkip, grpOn, scLines, drillEndX: () => drillEnd(), carNextX: () => carNext(), pubLineX: (P, t) => pubLine(P, t), TALKX: TALK, AI2, skShow, laneOpen, skBlade, teamDir, roomReact, roomTalkText, roomBanter, MIC, STK, frameFrom, copyFrame, resetPuck, tipZone, carRoom, roomLeave, roomFrame, roomTeamTalk, ROOMP, RM, ROOM, roomWbCanvas: () => roomWbC, roomDoorCanvas: () => roomDoorC, carReset, fdFace, BOT, FD, FDRILLS, DBD, pvOpen, pvClose, pvDraw, pvSim, pvCanvas: () => pvCv, pubBtnM, pubSignM, panelRay, rays, fdFrame, carOpenThread, contactsList, thGet, phCanvas: () => phCv, menuCanvas: () => menuCv, carTrainDoneT: carTrainDone, drillStop, DR, CAR, PH, carNew, carEnter, carHub, carGo, carRecord, carNextWeek, carGameSim, drawPhone, phoneSend, carThreadDone, carTrainGo, carGameGo, lineSet, menuRows, drawMenu, MENU, randomFx, scGoal, teamDir, OPPS, SKP, fxSkill, fxLineup, fxLoad, getFX: () => FX, setFX: f => { FX = f; }, scFaceoff, RN, talkFrame, HEADW, talkMates, H, S, BN, CROF, BNG, benchGo, benchFrame, croftySay, benchRefresh, lineupUI, TALK, micChunkT: a => micChunk(a), MIC, RN, micSend, micCut, wavB64, talkTarget, voiceCommand, replyAudio, talkTimes, brainSession, rosterApply, talkCtx, careerDone, VOX, voxLoad, careerCode, myCall, MYCALL, makePlayer, posePlayer, say, TALK, bodyAI, aiSkate, goalHomes, OH, scRules, placePuckOnBlade, hudFrame, HUDS, setHands, puckFrame, pkEffects, SKP, CALL, callForPuck, nearestDot, g2Show, drillAI, hudDraw, PILE, MC, mountCalStart, pivotSolve, mountOn, mountY: () => { mountDReq = true; STK.calReq = true; } });
 })();
 </script>
 
