@@ -543,7 +543,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SKEY = 'ravens-vr3-settings', SKEY_OLD = 'ravens-vr2-settings';
 const DEFAULT_LU = { '17': 'Nicky', '12': 'Robbins', '27': 'Will', '19': 'Crofty', '22': 'Mids', '14': 'Tony', '16': 'Iain M.', '10': 'Ewan O.', '44': 'Samy', '5': 'Aidan', '2': 'Callum', '8': 'Mickey', '3': 'Oliver K.', '6': 'Grant', G: 'Craig' };
-const DEF = { realP: true, capSub: [], sys: {}, roles: {}, myRole: '', autoSkip: false, retire: true, calls: true, aiThink: false, faces: true, pmod: '', passHelp: true, level: 2, lineup: Object.assign({}, DEFAULT_LU), brainUrl: '', brainKey: '', talk: 'free', shot: 'right', wantHz: 0, speed: 1, steer: 'body', turn: 'snap30', vig: 1, height: 'auto', sound: true, curve: 'jagr', power: 1, assist: true, lenIn: 58, keepM: 'hold', rollG: 2, bendOn: false, assistP: 2, liftP: 2, rollSrc: 'lower', iceP: 2, oneM: 'hold', aimP: 1, hapP: 2, others: 'both', goalP: 0, netP: 0, drillI: 0, startDrill: 'none', oppP: 1, mountH: 'off', mAx: null, mD: 0.9, perP: 1, hudOn: true, arcade: true, cfg: 5, rulesOn: true, scrimM: '5', voices: true };
+const DEF = { realP: true, capSub: [], sys: {}, roles: {}, myRole: '', autoSkip: false, retire: true, calls: true, aiThink: false, foMe: 'c', smoothSp: 1, faces: true, pmod: '', passHelp: true, level: 2, lineup: Object.assign({}, DEFAULT_LU), brainUrl: '', brainKey: '', talk: 'free', shot: 'right', wantHz: 0, speed: 1, steer: 'body', turn: 'snap30', vig: 1, height: 'auto', sound: true, curve: 'jagr', power: 1, assist: true, lenIn: 58, keepM: 'hold', rollG: 2, bendOn: false, assistP: 2, liftP: 2, rollSrc: 'lower', iceP: 2, oneM: 'hold', aimP: 1, hapP: 2, others: 'both', goalP: 0, netP: 0, drillI: 0, startDrill: 'none', oppP: 1, mountH: 'off', mAx: null, mD: 0.9, perP: 1, hudOn: true, arcade: true, cfg: 5, rulesOn: true, scrimM: '5', voices: true };
 function loadSettings() {
   const o = Object.assign({}, DEF);
   try {
@@ -557,7 +557,7 @@ function loadSettings() {
       if (ok(j.vig, [0, 1, 2, 3])) o.vig = j.vig; if (ok(j.height, ['auto', 'standing', 'seated'])) o.height = j.height; if (typeof j.sound === 'boolean') o.sound = j.sound;
       if (typeof j.curve === 'string') o.curve = j.curve; if (ok(j.power, [0, 1, 2])) o.power = j.power; if (typeof j.assist === 'boolean') o.assist = j.assist;
       if (typeof j.lenIn === 'number' && j.lenIn >= 48 && j.lenIn <= 72) o.lenIn = Math.round(j.lenIn * 10) / 10; if (ok(j.keepM, ['hold', 'toggle', 'off'])) o.keepM = j.keepM; if (ok(j.liftP, [0, 1, 2, 3])) o.liftP = j.liftP; if (ok(j.rollSrc, ['lower', 'top', 'both'])) o.rollSrc = j.rollSrc; if (ok(j.rollG, [0, 1, 2, 3, 4])) o.rollG = j.rollG; if (typeof j.bendOn === 'boolean') o.bendOn = j.bendOn; if (ok(j.assistP, [0, 1, 2, 3])) o.assistP = j.assistP; if (ok(j.iceP, [0, 1, 2, 3])) o.iceP = j.iceP; if (ok(j.oneM, ['hold', 'btn', 'grip', 'off'])) o.oneM = j.oneM; if (typeof j.arcade === 'boolean') o.arcade = j.arcade; if (ok(j.aimP, [0, 1, 2])) o.aimP = j.aimP; if (ok(j.hapP, [0, 1, 2, 3])) o.hapP = j.hapP; if (ok(j.others, ['both', 'mate', 'goalie', 'none'])) o.others = j.others; if (ok(j.goalP, [0, 1, 2, 3])) o.goalP = j.goalP; if (ok(j.netP, [0, 1, 2])) o.netP = j.netP; if (ok(j.drillI, [0, 1, 2])) o.drillI = j.drillI; if (ok(j.startDrill, ['none', 'shoot', 'oneone', 'defend', 'scrim', 'scrim3', 'random', 'fd-cycle', 'fd-retrieve', 'fd-netfront', 'fd-giveandgo', 'fd-bump', 'fd-regroup', 'fd-stretch', 'fd-fourlines', 'fd-twoone', 'fd-breakout', 'fd-closeout', 'fd-backcheck'])) o.startDrill = j.startDrill; if (ok(j.oppP, [0, 1, 2, 3])) o.oppP = j.oppP;
-      if (typeof j.realP === 'boolean') o.realP = j.realP; if (typeof j.aiThink === 'boolean') o.aiThink = j.aiThink; if (Array.isArray(j.capSub)) o.capSub = j.capSub.filter(x => typeof x === 'string').slice(0, 2);
+      if (typeof j.realP === 'boolean') o.realP = j.realP; if (typeof j.aiThink === 'boolean') o.aiThink = j.aiThink; if (ok(j.foMe, ['c', 'always'])) o.foMe = j.foMe; if (ok(j.smoothSp, [0, 1, 2])) o.smoothSp = j.smoothSp; if (Array.isArray(j.capSub)) o.capSub = j.capSub.filter(x => typeof x === 'string').slice(0, 2);
       if (j.roles && typeof j.roles === 'object') { o.roles = {}; for (const k in j.roles) if (typeof j.roles[k] === 'string') o.roles[k] = j.roles[k]; } if (typeof j.myRole === 'string') o.myRole = j.myRole; if (typeof j.autoSkip === 'boolean') o.autoSkip = j.autoSkip; if (typeof j.retire === 'boolean') o.retire = j.retire;
       if (j.sys && typeof j.sys === 'object') o.sys = { fc: ['aggressive', 'balanced', 'trap'].includes(j.sys.fc) ? j.sys.fc : 'balanced', dz: ['zone', 'collapse'].includes(j.sys.dz) ? j.sys.dz : 'zone', d: ['home', 'pick', 'active'].includes(j.sys.d) ? j.sys.d : 'pick' };
       if (ok(j.perP, [0, 1, 2, 3, 4])) o.perP = j.perP; if (typeof j.hudOn === 'boolean') o.hudOn = j.hudOn; if (typeof j.rulesOn === 'boolean') o.rulesOn = j.rulesOn; if (ok(j.scrimM, ['5', '3'])) o.scrimM = j.scrimM; if (typeof j.voices === 'boolean') o.voices = j.voices; if (typeof j.brainUrl === 'string') o.brainUrl = j.brainUrl.trim().slice(0, 200); if (typeof j.brainKey === 'string') o.brainKey = j.brainKey.trim().slice(0, 200); if (ok(j.talk, ['off', 'free', 'hold'])) o.talk = j.talk; o.lineup = Object.assign({}, DEFAULT_LU); if (j.cfg >= 4 && j.lineup && typeof j.lineup === 'object') for (const [k, v] of Object.entries(j.lineup).slice(0, 16)) if (typeof v === 'string' && v.length < 40) o.lineup[k] = v;   // the new default lines replace older picks once
@@ -1931,8 +1931,17 @@ function makeAudio() {
       hg.gain.setTargetAtTime(info.speed > 0.3 ? clamp(0.004 + 0.075 * Math.pow(f, 1.3) + 0.012 * info.lat, 0, 0.16) : 0, t, 0.08);
       hf.frequency.setTargetAtTime(1800 + 2600 * f, t, 0.1);
       bg.gain.setTargetAtTime(brake > 0.05 && info.speed > 1 ? clamp(brake * info.speed / 6, 0, 1) * 0.16 : (info.punch > 0.3 ? info.punch * 0.1 : 0), t, 0.05);
-      cg.gain.setTargetAtTime(level === 0 ? 0 : level === 1 ? 0.03 : 0.05, t, 0.5);
+      const gm = typeof crowdLevel === 'function' ? crowdLevel() : null; cg.gain.setTargetAtTime(gm != null ? gm : level === 0 ? 0 : level === 1 ? 0.03 : 0.05, t, 0.5); cf.frequency.setTargetAtTime(gm != null ? 380 + 900 * clamp(SC.hype || 0, 0, 1) : 380, t, 0.3);
     },
+    taps(n, pos) {                                                       // sticks banged on the boards and the bench: a big save, a big goal
+      for (let i = 0; i < n; i++) setTimeout(() => { try { const a = 0.5 + Math.random() * 0.5; burst(1500 + Math.random() * 900, 4, 0.22 * a, 0.05, 'bandpass', pos); tone(420 + Math.random() * 120, 260, 0.08 * a, 0.05, 'triangle', pos); } catch (e) { } }, i * (90 + Math.random() * 110) + Math.random() * 40);
+    },
+    cheer(v, pos) {                                                      // the crowd (and the bench) going up: a swell of voices and some clapping
+      const t = ctx.currentTime, s = loop(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.playbackRate.value = 0.75; f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.6;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12 * v, t + 0.3); g.gain.exponentialRampToValueAtTime(0.001, t + 2.6); s.connect(f); f.connect(g); g.connect(spat(pos)); s.start(t, Math.random()); s.stop(t + 2.8);
+      const nc = Math.round(10 + 24 * v); for (let i = 0; i < nc; i++) setTimeout(() => { try { burst(2200 + Math.random() * 1400, 1.5, 0.05 * v, 0.03, 'bandpass', pos); } catch (e) { } }, 150 + Math.random() * 2000);
+    },
+    groan(v, pos) { const t = ctx.currentTime, s = loop(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.playbackRate.value = 0.5; f.type = 'lowpass'; f.frequency.setValueAtTime(600, t); f.frequency.exponentialRampToValueAtTime(250, t + 1.4); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.08 * v, t + 0.2); g.gain.exponentialRampToValueAtTime(0.001, t + 1.6); s.connect(f); f.connect(g); g.connect(spat(pos)); s.start(t, Math.random()); s.stop(t + 1.8); },
     close() { try { master.gain.value = 0; ctx.close(); } catch (e) { /* ignore */ } }
   };
 }
@@ -2074,7 +2083,7 @@ function pollInput(dt, hw, hy) {
   rig.position.y = st.yOff;
   if (!hw) return;
   // turning: snap or smooth, always about the head so the world does not swing around you
-  if (st.turn === 'smooth') { if (Math.abs(tx) > 0.2) rotateRig(-tx * 1.3 * dt, hw); }
+  if (st.turn === 'smooth') { if (Math.abs(tx) > 0.2) rotateRig(-tx * [0.8, 1.3, 2][st.smoothSp != null ? st.smoothSp : 1] * dt, hw); }
   else if (st.turn === 'snap30' || st.turn === 'snap45') {
     if (Math.abs(tx) < 0.35) snapArmed = true;
     else if (snapArmed && Math.abs(tx) > 0.75) { snapArmed = false; rotateRig(-Math.sign(tx) * (st.turn === 'snap45' ? Math.PI / 4 : Math.PI / 6), hw); run.sk.snaps++; }
@@ -3423,7 +3432,7 @@ function penOut(p, why) {
 function penEnforce() {
   if (!SC.grp) return;
   for (const team of ['ravens', 'visitors']) {
-    const drewOn = team === 'ravens' && !BN.on, want = Math.max(2, 5 - penN(team) - (drewOn ? 1 : 0));
+    const drewOn = team === 'ravens' && !BN.on, want = Math.max(2, 5 - penN(team) - (drewOn ? 1 : 0) + (SC.pull && SC.pull[team] ? 1 : 0));   // (an extra skater with the goalie pulled)
     const ai = SC.sk.filter(s => s.team === team);
     if (ai.length > want) {                                              // one too many: a winger goes off first (the one on your wing if you're out there), then the centre, never a D
       const pd = s => Math.hypot(s.x - PK.x, s.z - PK.z), rank = s => (s.role === 'D' ? 100 : s.role === 'C' ? 50 : 0) + (drewOn && s.role === 'W' && s.ln === -1 ? -20 : 0) - pd(s) * 0.5;
@@ -4147,7 +4156,7 @@ const SYS_OPT = {
   d: [['home', 'Stay home', 'D stay back on the rush and hold the points. Safe.'], ['pick', 'Pick your moments', 'The strong-side D joins when it is on.'], ['active', 'Join the rush', 'D jump up into the play and pinch. More offence, more risk.']]
 };
 function sysOf(team) {
-  if (team === 'ravens') { const s = st.sys || {}; return { fc: s.fc || 'balanced', dz: s.dz || 'zone', d: s.d || 'pick' }; }
+  if (team === 'ravens') { const s = Object.assign({}, st.sys || {}, (SC.on && SC.adj && SC.adj.sys) || {}); return { fc: s.fc || 'balanced', dz: s.dz || 'zone', d: s.d || 'pick' }; }   // (Crofty's changes between periods count for the rest of the game)
   const sty = SC.fx && SC.fx.style; return { fc: sty === 'forecheck' ? 'aggressive' : sty === 'patient' ? 'trap' : 'balanced', dz: sty === 'patient' ? 'collapse' : 'zone', d: sty === 'rush' ? 'active' : sty === 'patient' ? 'home' : 'pick' };
 }
 // ---- roles: how each lad plays. Drew sets them on the player page or the Lines screen; anyone not set gets one automatically from his position,
@@ -4934,7 +4943,12 @@ function goalBoxes(G) {
   put(B[5], P.stickBox.x, P.stickBox.z, P.stickBox.hw, 0.05, 0, P.stickBox.h);
 }
 function goalFrame(dt, G) {
-  G = G || GOAL; const sg = G.sg || 1, P = G.p, s = P.s, nx = sg * GX, d = Math.hypot(PK.x - nx, PK.z);
+  G = G || GOAL;
+  if (G.pulled) {                                                        // pulled: skate to the bench and out of the way
+    const team = G === GOAL ? 'visitors' : 'ravens', bx = BNG[team] ? BNG[team].door : 0, bz = BNG.z0 - 0.6, dx = bx - G.x, dz = bz - G.z, dd = Math.hypot(dx, dz);
+    if (dd > 0.4 && G.p.root.visible) { const v = Math.min(5, dd / dt); G.x += dx / dd * v * dt; G.z += dz / dd * v * dt; G.p.root.position.set(G.x, 0, G.z); G.p.root.rotation.y = Math.atan2(dx, dz); } else G.p.root.visible = false;
+    G.hold = 0; G.x = G.p.root.visible ? G.x : 99; return;
+  } const sg = G.sg || 1, P = G.p, s = P.s, nx = sg * GX, d = Math.hypot(PK.x - nx, PK.z);
   // stand on an arc in front of the net, between the puck and the middle of the goal, and slide there at a goalie's speed
   let ux = (PK.x - nx) / (d || 1), uz = PK.z / (d || 1); if (-sg * ux < 0.35) { ux = -sg * 0.35; uz = Math.sign(uz || 1) * Math.sqrt(1 - ux * ux); }
   const out = (G.gq || GOALIES[st.goalP] || GOALIES[1]).out * (sg * (nx - PK.x) > 6 ? 1 : 0.7), tx0 = nx + ux * out, tx = sg > 0 ? Math.min(nx - 0.3, tx0) : Math.max(nx + 0.3, tx0), tz = clamp(uz * out, -0.8, 0.8);
@@ -5611,7 +5625,7 @@ function bodyList() {
   for (const k in SKP) { const q = SKP[k]; if (q.vis) L.push({ o: q, r: 0.36 }); }
   if (DFN.on) L.push({ o: DFN, r: 0.36 });
   if (MATE.p && MATE.p.root.visible) L.push({ o: MATE, r: 0.36 });
-  if (GOAL.on) L.push({ o: GOAL, r: 0.48, fixed: true }); if (SC.g2 && SC.g2.on) L.push({ o: SC.g2, r: 0.48, fixed: true });
+  if (GOAL.on && !GOAL.pulled) L.push({ o: GOAL, r: 0.48, fixed: true }); if (SC.g2 && SC.g2.on && !SC.g2.pulled) L.push({ o: SC.g2, r: 0.48, fixed: true });
   return L;
 }
 function bodyPair(a, b, ra, rb, fa, fb) {             // a, b: { x, z, vx, vz }; fa/fb: fixed
@@ -5701,6 +5715,7 @@ function skShotKind(s, nx) {
   return 'wrist';
 }
 function skShoot(s, nx, G, Q) {                          // wind up, then a shot at the corner away from the goalie
+  shotLog(s.team, s.x, s.z);
   const gz = G ? G.z : 0, side = Math.abs(s.z) > 1.5 ? -Math.sign(s.z) : (gz > 0 ? -1 : 1), tz = side * (0.35 + Math.random() * 0.4);
   const k = skShotKind(s, nx), base = (s.q && s.q.shotV) || (Q && Q.shotV) || 22, rel = (s.q && s.q.rel) || 1;
   const K = { wrist: [0.85, 1.05, 0.3 * rel, 1], snap: [0.88, 1.05, 0.17, 1.15], slap: [1.1, 1.28, 0.62, 1.45], onet: [0.95, 1.12, 0.06, 1.3], back: [0.62, 0.8, 0.22, 1.25] }[k];
@@ -5825,6 +5840,7 @@ function scStart(mode, fx) {
     SC.lines = { ravens: [...SC.grp.ravens.F, ...SC.grp.ravens.D], visitors: [...SC.grp.visitors.F, ...SC.grp.visitors.D] };
   } else { SC.grp = null; SC.lines = { ravens: R.ravens.map(L => mkLine('ravens', L)), visitors: R.visitors.map(L => mkLine('visitors', L)) }; }
   SC.fPrev = 2; SC.fChgT = -99; SC.goals = [];
+  SC.pull = null; SC.enGoal = false; SC.shotLog = []; SC.goalLog = []; SC.perSnap = {}; SC.adj = null; SC.ib = null; for (const G of [GOAL, SC.g2]) if (G && G.pulled) { G.pulled = false; if (G.p) G.p.root.visible = !!G.on; }
   SC.fx = SC.mode === '5' ? (fx || null) : null; if (SC.mode === '5') hlNewGame(); SC.Qr = ravensQ(); SC.Qv = skillQ(levelSk()); SC.Qopp = fxSkill(SC.fx); if (SC.fx) fxLineup(SC.fx);
   for (const k in SKP) SKP[k].q = null; if (SC.mode === '5') { oppApply(SC.fx); sysPrep(); } iqReset();
   GOAL.gq = SC.mode === '5' && SC.fx && SC.fx.opp ? gqAt(st.goalP + clubGk(SC.fx.opp) + gkNight(SC.fx)) : null;   // their own goalie, hot or cold tonight
@@ -5867,7 +5883,7 @@ function scFaceoff(msg, dot) {
     if (avg > 38) scSwapLine(team, k);
   }
   penEnforce();
-  const fo = { ravens: foTaker('ravens'), visitors: foTaker('visitors') }; SC.fo = fo; SC.foH = null; SC.foWait = null; SC.foCls = null;
+  SC.foOutT = 0; const fo = { ravens: foTaker('ravens'), visitors: foTaker('visitors') }; SC.fo = fo; SC.foH = null; SC.foWait = null; SC.foCls = null;
   for (const s of SC.sk) {
     if (s.otOut) continue;
     const dir = teamDir(s.team), du = dir * fx0, dv = dir * fz0; let u, v;
@@ -5881,7 +5897,7 @@ function scFaceoff(msg, dot) {
   }
   if (!BN.on) {
     const dr = teamDir('ravens');
-    if (fo.ravens === 'human') { const [x, z] = inRink(fx0 - dr * 0.95, fz0, 1.2); teleportTo(x, z, dr > 0 ? 0 : Math.PI); if (!SC.foHint || pClock - SC.foHint > 40) { SC.foHint = pClock; toast("You're taking the draw: get your blade on it the moment it drops", 2.6); } }
+    if (fo.ravens === 'human') { const [x, z] = inRink(fx0 - dr * 0.95, fz0, 1.2); teleportTo(x, z, dr > 0 ? 0 : Math.PI); if (!SC.foHint || pClock - SC.foHint > 40) { SC.foHint = pClock; toast("You're taking the draw: blade down by the dot, then on the puck the moment it drops", 2.6); } }
     else { let [x, z] = inRink(fx0 - dr * 1.6, fz0 - dr * 4.6, 1.5); teleportTo(x, z, dr > 0 ? 0 : Math.PI); }
   }
   resetPuck(fx0, fz0); SC.pause = 1.1 + Math.random() * 0.9; SC.foV = 0; SC.foOut = null; SC.foGrace = false; SC.dot = dot; SC.rpx = null; SC.lastTeam = null; SC.dOff = null; SC.ice = null; SC.noChg = null; SC.msg = msg || 'Faceoff'; SC.chase = {}; SC.press = {}; toast(SC.msg, 2);
@@ -6043,7 +6059,7 @@ function benchSkip() {
   const el = Math.min(need, SC.clk - 4); if (el < 8) { toast('Not enough time left in the period', 1.6); return; }
   // what happened while you watched: the other lines against theirs, shots and goals by the strength of each side
   const rq = (SC.Qr || ravensQ()).sk, oq = (SC.Qopp || SC.Qv || skillQ(levelSk())).sk, tilt = Math.exp(2.2 * (rq - oq));
-  const gR = 0.0012 * tilt, gO = 0.0012 / tilt, shR = 0.0085 * Math.sqrt(tilt), shO = 0.0085 / Math.sqrt(tilt);
+  const gR = 0.0012 * tilt, gO = 0.0012 / tilt, shR = 0.0078 * Math.pow(tilt, 0.35), shO = 0.0078 / Math.pow(tilt, 0.35);
   const nm = q => (RN.map && RN.map[q.num] || {}).n || '';
   const mates = SC.grp.ravens.F.slice(1).flat().concat(SC.grp.ravens.D.flat()).filter(q => nm(q));
   const pr = q => q.role === 'D' ? 0.35 : 1, pickM = () => { const t = mates.reduce((a, q) => a + pr(q), 0); let r = Math.random() * t; for (const q of mates) { r -= pr(q); if (r <= 0) return q; } return mates[0]; };
@@ -6116,6 +6132,7 @@ const nearestDot = (x, z) => DOTS.reduce((b, d) => Math.hypot(d[0] - x, d[1] - z
 // who takes the draw: the centre; with no centre out there (he's in the box, or your line is short) you take it if you're on, otherwise a winger
 function foTaker(team) {
   const mine = SC.sk.filter(s => s.team === team), c = mine.find(s => s.role === 'C');
+  if (team === 'ravens' && !BN.on && st.foMe === 'always' && SC.mode === '5' && !SC.foOutT) return 'human';   // you asked to take every draw you're on the ice for
   if (c) return c; if (team === 'ravens' && !BN.on && SC.grp) return 'human';
   return mine.find(s => s.role === 'W') || mine[0] || null;
 }
@@ -6130,7 +6147,7 @@ function foHold() {
   if (fo.ravens === 'human' && !BN.on && (stickOn || BOT.blade) && SC.pause < 1.6) {
     const hb = humanBlade(), dd = Math.hypot(hb[0] - SC.dot[0], hb[1] - SC.dot[1]); if (SC.foGrace) { if (dd > 0.35) SC.foGrace = false; } else if (dd < 0.2) { SC.foGrace = true;
       SC.foV = (SC.foV || 0) + 1; SC.pause = 1.2 + Math.random() * 0.8;
-      if (SC.foV >= 2) { const w = SC.sk.find(o => o.team === 'ravens' && o.role === 'W') || SC.sk.find(o => o.team === 'ravens'); fo.ravens = w; SC.foOut = 'Drew'; const dr = teamDir('ravens'); const [x, z] = inRink(SC.dot[0] - dr * 1.6, SC.dot[1] - dr * 4.6, 1.5); teleportTo(x, z, dr > 0 ? 0 : Math.PI); if (w) skPlace(w, SC.dot[0] - dr * 1.0, SC.dot[1], dr, 0); toast('Waved out. #' + (w ? w.num : '') + ' takes it', 2); if (SC.st) SC.st.foOut = (SC.st.foOut || 0) + 1; }
+      if (SC.foV >= 2) { const w = SC.sk.find(o => o.team === 'ravens' && o.role === 'W') || SC.sk.find(o => o.team === 'ravens'); fo.ravens = w; SC.foOut = 'Drew'; SC.foOutT = 1; const dr = teamDir('ravens'); const [x, z] = inRink(SC.dot[0] - dr * 1.6, SC.dot[1] - dr * 4.6, 1.5); teleportTo(x, z, dr > 0 ? 0 : Math.PI); if (w) skPlace(w, SC.dot[0] - dr * 1.0, SC.dot[1], dr, 0); toast('Waved out. #' + (w ? w.num : '') + ' takes it', 2); if (SC.st) SC.st.foOut = (SC.st.foOut || 0) + 1; }
       else toast('Linesman: you moved early. Again and you\'re out', 2.2);
     }
   }
@@ -6138,7 +6155,8 @@ function foHold() {
 function scDrop(Q) {
   const fo = SC.fo || {}, r0 = fo.ravens, v = fo.visitors && fo.visitors !== 'human' && SC.sk.includes(fo.visitors) ? fo.visitors : foTaker('visitors');
   PK.y = 0.55; PK.vy = -0.3;                                               // it falls
-  if (r0 === 'human' && !BN.on) { const sv = foSk(v); SC.foH = { t: pClock, react: 0.32 + 0.24 * clamp(1 - sv, 0, 1) + Math.random() * 0.14, v }; SC.msg = 'Drop!'; SC.msgT = pClock + 1.5; return; }   // you against him: whoever gets a stick on it first
+  if (r0 === 'human' && !BN.on) { const sv = foSk(v), hb = humanBlade(), dd = Math.hypot(hb[0] - SC.dot[0], hb[1] - SC.dot[1]), set = dd < 0.45 ? 0.07 : dd > 0.8 ? -0.1 : 0;   // blade down and set by the dot buys you time; blade up or miles away costs it
+    SC.foH = { t: pClock, react: 0.32 + 0.24 * clamp(1 - sv, 0, 1) + Math.random() * 0.14 + set, v, set }; SC.msg = 'Drop!'; SC.msgT = pClock + 1.5; return; }   // you against him: whoever gets a stick on it first
   const r = r0 && r0 !== 'human' && SC.sk.includes(r0) ? r0 : SC.sk.find(s => s.team === 'ravens' && s.role === 'C') || SC.sk.find(s => s.team === 'ravens' && s.role === 'W');
   if (r && v && Math.random() < 0.03) {                                    // somebody cheats: waved out, a winger steps in
     const out = Math.random() < 0.5 ? r : v, sub = SC.sk.find(o => o.team === out.team && o.role === 'W' && o !== out);
@@ -6250,14 +6268,16 @@ function soNext() {
   soSet();
 }
 function scGoal(xSide) {
+  { const rv = xSide * teamDir('ravens') > 0, G = rv ? GOAL : SC.g2; SC.enGoal = !!(G && G.pulled); const sl = (SC.shotLog || []).filter(q => q.t === (rv ? 'ravens' : 'visitors') && pClock - q.at < 4).pop(); if (sl) (SC.goalLog = SC.goalLog || []).push(Object.assign({}, sl)); }
   if (SC.so && SC.so.on) return soGoal(xSide);
   if (SC.over || SC.after > 0 || SC.endAt) return;
   const ravens = xSide * teamDir('ravens') > 0, k = ravens ? 0 : 1; SC.score[k]++; penGoal(ravens);
+  if (audio && st.sound && SC.mode === '5') { const home = !(SC.fx && SC.fx.home === false); if (ravens) { audio.cheer(home ? 1 : 0.45, { x: 0, y: 3, z: 14 }); audio.taps(8, benchPos('ravens')); } else if (home) audio.groan(0.8, { x: 0, y: 3, z: 14 }); else audio.cheer(0.8, { x: 0, y: 3, z: 14 }); SC.hype = ravens ? 1 : 0.3; }
   if (!BN.on) { if (ravens) SC.my.gf = (SC.my.gf || 0) + 1; else SC.my.ga = (SC.my.ga || 0) + 1; }
   if (ravens && SC.tc.last === 'you') { if (penShort('ravens')) SC.my.shg = (SC.my.shg || 0) + 1; else if (penShort('visitors')) SC.my.ppg = (SC.my.ppg || 0) + 1; }
   if (ravens && SC.tc.last === 'you' && SC.relP && Math.hypot(SC.relP[0] - teamDir('ravens') * GX, SC.relP[1]) < 6) SC.my.close = (SC.my.close || 0) + 1;
   if (ravens) { if (SC.tc.last === 'you') { SC.my.g++; SC.my.sh++; } else if (SC.tc.last && SC.tc.last[0] === 'r' && SC.tc.prev === 'you') SC.my.a++; } if (pClock - SC.shotT[k] > 0.8) { SC.shots[k]++; SC.shotT[k] = pClock; }
-  SC.msg = (ravens ? 'Ravens' : oppN()) + ' score!  ' + SC.score[0] + ' - ' + SC.score[1]; { const lb = ravens && SC.tc.last === 'you' ? shotLab() : ''; if (lb) SC.msg += '  (' + lb + ')'; } toast(SC.msg, 2.5);
+  SC.msg = (ravens ? 'Ravens' : oppN()) + ' score!  ' + SC.score[0] + ' - ' + SC.score[1] + (SC.enGoal ? ' (empty net)' : ''); { const lb = ravens && SC.tc.last === 'you' ? shotLab() : ''; if (lb) SC.msg += '  (' + lb + ')'; } toast(SC.msg, 2.5);
   { const nm = w => w === 'you' ? 'Drew' : w && w[0] === 'r' ? ((RN.map && RN.map[w.slice(1)] || {}).n || '') : '';
     const scn = ravens ? nm(SC.tc.last) : '', asn = ravens && SC.tc.prev && SC.tc.prev !== SC.tc.last ? nm(SC.tc.prev) : '';
     const os = !ravens && SC.tc.last && SC.tc.last[0] === 'v' ? SKP['visitors' + SC.tc.last.slice(1)] : null, osn = os && os.p.oppName ? os.p.oppName + ' (#' + os.p.shown + ')' : '';
@@ -6282,12 +6302,12 @@ function scPeriodEnd() {
     soStart(); return;
   }
   if (SC.per >= 3) {
-    SC.over = true; SC.msg = 'Final: Ravens ' + SC.score[0] + ', ' + oppN() + ' ' + SC.score[1] + (SC.soRes ? (SC.soRes === 'won' ? ' (Ravens win the shootout)' : ' (' + oppN() + ' win the shootout)') : SC.ot === true ? ' (OT)' : ''); toast(SC.msg, 4);
+    SC.over = true; try { if (SC.mode === '5') debStore(); } catch (e) { } SC.msg = 'Final: Ravens ' + SC.score[0] + ', ' + oppN() + ' ' + SC.score[1] + (SC.soRes ? (SC.soRes === 'won' ? ' (Ravens win the shootout)' : ' (' + oppN() + ' win the shootout)') : SC.ot === true ? ' (OT)' : ''); toast(SC.msg, 4);
     if (CAR.step === 'game') setTimeout(carGameDone, 50);
     else if (CAR.mode !== 'career') setTimeout(() => { if (SC.on && SC.over) sandboxHome(); }, 7000);
     showCode(careerDone({ mode: SC.mode === '5' ? '5v5' : '3v3', lvl: st.oppP, rs: SC.score[0], vs: SC.score[1], g: SC.my.g, a: SC.my.a, sh: SC.my.sh, tk: SC.my.tk, per: 3 }, (SC.mode === '5' ? '5 on 5' : '3 on 3') + ' final', { level: OPP_NAMES[st.oppP], shots: SC.shots.slice(), shotsAg: SC.shots[1], minutes: perLen(), events: (SC.log || []).slice(-8), goals: (SC.goals || []).slice(0, 30), fx: SC.fx ? SC.fx.id : null, opp: SC.fx ? SC.fx.opp : null, home: SC.fx ? !!SC.fx.home : null, cup: SC.fx ? !!SC.fx.cup : null, mates: (SC.grp ? [...SC.grp.ravens.F[0], ...SC.grp.ravens.D[0]] : talkMates().filter(q => !q.coach)).map(q => q.p && q.p.name).filter(Boolean) }), (SC.mode === '5' ? '5 on 5' : '3 on 3') + ' final');
     run.scrims = run.scrims || []; run.scrims.push('Final: Ravens ' + SC.score[0] + ' Visitors ' + SC.score[1] + ' (3 x ' + perLen() + ' min, shots ' + SC.shots[0] + ' to ' + SC.shots[1] + (Object.keys(SC.calls).length ? ', whistles: ' + Object.entries(SC.calls).map(([k, n]) => k.split(':')[0].toLowerCase() + ' ' + n).join(', ') : '') + ')');
-  } else { SC.inter = 6; SC.msg = 'End of the ' + ordN(SC.per) + ' period'; toast(SC.msg, 3); }
+  } else { SC.inter = 6; SC.msg = 'End of the ' + ordN(SC.per) + ' period'; toast(SC.msg, 3); if (SC.mode === '5' && st.inVR && !SC.ot) setTimeout(() => { if (SC.on && SC.inter > 0) ibOpen(); }, 1500); }
   boardText();
 }
 const AI2 = { on: true, ravens: true, visitors: true }, ai2 = t => true;   // (kept for old tests)
@@ -6384,6 +6404,15 @@ function passLead(px, pz, rx, rz, rvx, rvz, spd) {                       // wher
 // ---- the carrier: score every option, pick one (softmax by skill), stick with it for a moment
 // a dump-in: of the two corners (round the boards the far way, or in on this side), the one where our nearest man beats their nearest
 // man to it by the most (m, seconds; below zero they get there first), and who that is
+// ---- how each club plays, strong enough to notice: the forechecking clubs dump it in and chase, the patient ones sit back in a trap and regroup,
+// the cyclers work it low on the wall, the rush teams carry it and look for the long pass. Only the opposition: the Ravens play your systems.
+const STYLE_B = {
+  forecheck: { Ndump: 0.16, Ncarry: -0.05, Dclear: 0.06, Oshoot: 0.03, Opass: -0.02 },
+  patient: { Npass: 0.05, Dpass: 0.06, Ncarry: 0.02, Ndump: -0.14, Dclear: -0.05, Oshoot: -0.04, Oprotect: 0.03 },
+  cycle: { Oprotect: 0.12, Opass: 0.04, Oshoot: -0.03, Ndump: 0.05 },
+  rush: { Ncarry: 0.07, Dcarry: 0.03, Dpass: 0.03, Ndump: -0.08, stretch: 0.08, quick: 0.06, Oprotect: -0.04 },
+};
+function oppStyle(team) { return team === 'visitors' && SC.fx && SC.fx.style || ''; }
 function dumpRace(s, Q) {
   const dir = teamDir(s.team), sd = Math.sign(s.z) || 1; let best = { m: -9, t: [dir * (GX - 1.5), -sd * 9.5], who: '' };
   for (const tz of [-sd * 9.5, sd * 9.5]) {
@@ -6400,11 +6429,12 @@ function scDecide(s, Q) {
   const opts = [];
   // shoot
   const sq = shotQ(s.x, s.z, nx), sl = laneP(s.x, s.z, nx, 0, s.team, 0.6);
-  const SHT = window.__SHT || [0.28, 0.1, 0.3];                       // (shot selection: how good a chance has to be, forwards and from the point, and how much he likes shooting)
+  const SHT = window.__SHT || [0.31, 0.1, 0.3];                       // (shot selection: how good a chance has to be, forwards and from the point, and how much he likes shooting)
   if (u > BLUEL && (sq > SHT[0] || (s.role === 'D' && sq > SHT[1] && sl > 0.7 && pr < 0.5))) opts.push({ k: 'shoot', sc: Math.pow(sq, 1.25) * (0.3 + 0.7 * sl) * (1 - 0.6 * pr) * SHT[2] + (sq > 0.28 ? 0.05 : 0) + (Q.shootB || 0) * (sq > 0.12 ? 1 : 0.3) + (s.gotPass && pClock - s.gotT < 0.35 && sq > 0.15 ? 0.05 : 0) });   // (patient: a low-percentage shot rarely beats keeping the puck)
+  if (emptyNet(s.team === 'ravens' ? 'visitors' : 'ravens') && u > -BLUEL + 2 && sl > 0.5) opts.push({ k: 'shoot', en: true, sc: 0.35 + 0.35 * sl + (u > 0 ? 0.1 : 0) });   // their net's empty: put it in from wherever there's a lane
   if (s.role === 'D' && u > BLUEL && u < BLUEL + 8 && sq <= SHT[0] && sl > 0.45 && pr < 0.6) {   // from the point: a lane and someone at the net, he puts it on goal for a tip, a screen or a rebound
     const traffic = SC.sk.some(o => o !== s && !o.chg && o.vis && o.role !== 'G' && Math.hypot(o.x - nx, o.z) < 4 && o.team === s.team);
-    opts.push({ k: 'shoot', point: true, sc: (0.1 + 0.12 * sl + (traffic ? 0.08 : 0)) * (1 - 0.7 * pr) * (window.__PTS != null ? window.__PTS : 1) + (Q.shootB || 0) * 0.5 });
+    opts.push({ k: 'shoot', point: true, sc: (0.1 + 0.12 * sl + (traffic ? 0.08 : 0)) * (1 - 0.7 * pr) * (window.__PTS != null ? window.__PTS : 0.75) + (Q.shootB || 0) * 0.5 });
   }
   // pass to each teammate (you included)
   const call = s.team === 'ravens' && called(), gg = s.team === 'ravens' && SC.gg && SC.gg.s === s && pClock - SC.gg.t < 3.5;
@@ -6442,10 +6472,13 @@ function scDecide(s, Q) {
   // dump it in (from over the red line), chip it out (in our end), protect it on the wall
   if (u > 0.5 && u < BLUEL + 1) {                                        // dump it in: only where one of ours wins the race to it (or to get a tired line off)
     let wall = 0; for (const o of oppsOf(s.team)) if (dir * (o.x - s.x) > -0.5 && dir * (o.x - s.x) < 8 && Math.abs(o.z - s.z) < 5) wall++;
-    const dm = dumpRace(s, Q), tired = (s.shift || 0) > 50, ok = dm.m > 0.5 || tired;
+    const dm = dumpRace(s, Q), tired = (s.shift || 0) > 50, ok = dm.m > (oppStyle(s.team) === 'forecheck' ? -0.2 : 0.5) || tired;   // (a dump-and-chase club throws it in on a close race too)
     opts.push({ k: 'dump', tgt: dm.t, who: dm.who, tired: tired && dm.m <= 0.5, sc: ok ? (pr * 0.6 + 0.12 * wall) * 0.85 * (st.rulesOn && offAhead(s) ? 0.25 : 1) + (Q.dumpB || 0) + (dm.m > 0.9 ? 0.06 : 0) : 0.005 }); }
   if (u < -BLUEL) opts.push({ k: 'clear', sc: pr * 0.42 * (u < -GX + 10 && Math.abs(s.z) < 6 ? 1.6 : 1) - 0.06 + (Q.clearB || 0) * pr });   // (only when there's really nothing else: a chip out is usually their puck)
   if (Math.abs(s.z) > 9.5 || (u > BLUEL && pr > 0.35)) opts.push({ k: 'protect', sc: pr * (u > BLUEL ? 0.2 : 0.25) + (Q.protB || 0) });   // in their end with nothing on: shield it and work it low till help comes
+  if (s.team === 'ravens' && SC.adj) { const z = u > BLUEL ? 'O' : u > -BLUEL ? 'N' : 'D', B = SC.adj.bias || {}; for (const o of opts) o.sc += (B[z + o.k] || 0) + (SC.adj.net && z === 'O' && o.k === 'shoot' ? 0.03 : 0); }
+  if (lateLead(s.team) > 0 && !emptyNet(s.team === 'ravens' ? 'visitors' : 'ravens')) { const z = u > BLUEL ? 'O' : u > -BLUEL ? 'N' : 'D'; for (const o of opts) o.sc += z === 'D' && o.k === 'clear' ? 0.08 : z === 'N' && o.k === 'dump' ? 0.08 : z === 'O' && o.k === 'protect' ? 0.06 : z === 'D' && o.k === 'carry' ? -0.04 : 0; }   // protecting a lead late: get it out, get it deep, eat the clock
+  { const sty = oppStyle(s.team), B = sty && STYLE_B[sty]; if (B) { const z = u > BLUEL ? 'O' : u > -BLUEL ? 'N' : 'D'; for (const o of opts) o.sc += (B[z + o.k] || 0) + (o.k === 'pass' && o.m && dir * ((o.m.human ? H.x : o.m.o.x) - s.x) > 12 ? B.stretch || 0 : 0) + (o.k === 'shoot' && pClock - (s.gotT || 0) < 1.5 ? B.quick || 0 : 0); } }   // how this club plays
   // pick: softmax over the scores (a better team almost always takes the best one)
   s.dbgOpts = opts.map(o => o.k + (o.m ? (o.m.human ? ':you' : ':' + o.m.o.num) : '') + ' ' + o.sc.toFixed(2)).join(', ');
   // pick: the best option, or one nearly as good (a rec player's mistakes are in how he does it, a wobbly pass or a missed net, not in
@@ -6610,7 +6643,7 @@ function scGap(s, carrier, dir, gmin) {                                  // betw
 // a D never lets a man get in behind him: anyone on his side (the puck carrier included) level with him or close to it and coming at speed, he
 // drops off early enough to stay goal-side, the carrier with a bigger cushion. Where the man is going matters more than where he is.
 function pinchOn(s) {                                                   // how far a D at the offensive blue line will step up to keep the puck in (0: he won't)
-  if (s.role !== 'D') return 0; const dm = sysD(s); return (dm === 'active' ? 8.5 : dm === 'home' ? 5 : 7) * (s.team === 'ravens' ? 1.25 : 1) * (window.__PINCH != null ? window.__PINCH : 1);
+  if (s.role !== 'D') return 0; if (lateLead(s.team) > 0) return 2.5; const dm = sysD(s), sty = oppStyle(s.team); return (dm === 'active' ? 8.5 : dm === 'home' ? 5 : 7) * (s.team === 'ravens' ? 1.25 : sty === 'forecheck' || sty === 'cycle' ? 1.2 : sty === 'patient' ? 0.6 : 1) * (window.__PINCH != null ? window.__PINCH : 1);
 }
 function scNoneBehind(s, t, carrier, dir) {
   const rushIn = carrier && dir * PK.x > -GX + 9 && -dir * (carrier === 'human' ? S.vx : carrier.vx) > 3;
@@ -6857,9 +6890,54 @@ function scRules(carrier, carrierTeam) {
   }
   return false;
 }
+// ---- the last minutes: a team a goal or two down pulls its goalie for an extra skater once it has the puck going forward (back in on a goal),
+// a team ahead protects it (gets it out, no pinching, one man in on the forecheck), and the bench gets louder in a close one.
+const gkOf = team => team === 'visitors' ? GOAL : SC.g2;
+function lateLead(team) { if (SC.mode !== '5' || SC.per !== 3 || SC.over || !(SC.clk < 180)) return 0; const d = SC.score[team === 'ravens' ? 0 : 1] - SC.score[team === 'ravens' ? 1 : 0]; return d; }
+function debTrack(dt) {                                                // for the debrief: your ice time, shifts, where you skated, your passes
+  const M = SC.my; if (!M) return; const stopped = SC.pause > 0 || SC.after > 0 || SC.inter > 0 || SC.over, on = !BN.on;
+  if (on && !stopped) { M.toi = (M.toi || 0) + dt; M.heatT = (M.heatT || 0) + dt; if (M.heatT > 0.5) { M.heatT = 0; const d = teamDir('ravens'), u = d * H.x, v = d * H.z, i = clamp(Math.floor((u + GX) / (2 * GX) * 12), 0, 11), j = clamp(Math.floor((v + 13) / 26 * 5), 0, 4); (M.heat = M.heat || new Array(60).fill(0))[j * 12 + i]++; } }
+  if (on && !M.wasOn) M.shifts = (M.shifts || 0) + 1; M.wasOn = on;
+  const has = humanHas(); if (M.hadIt && !has && Math.hypot(PK.vx, PK.vz) > 4 && !(Math.sign(PK.vx) === teamDir('ravens') && Math.abs(teamDir('ravens') * GX - PK.x) < 14 && Math.abs(PK.z) < 5)) { M.passA = (M.passA || 0) + 1; M.passPend = pClock; }
+  M.hadIt = has;
+  if (M.passPend) { const c = SC.sk.find(q => q.has); if (c) { if (c.team === 'ravens') M.passC = (M.passC || 0) + 1; else M.passX = (M.passX || 0) + 1; M.passPend = 0; } else if (has || pClock - M.passPend > 3) M.passPend = 0; }
+}
+function lateFrame(dt) {
+  debTrack(dt);
+  if (SC.mode !== '5' || !SC.grp) return; SC.pull = SC.pull || { ravens: false, visitors: false };
+  const car = SC.sk.find(q => q.has) || (humanHas() ? { team: 'ravens', x: H.x } : null);
+  for (const team of ['ravens', 'visitors']) {
+    const G = gkOf(team), d = lateLead(team), stopped = SC.pause > 0 || SC.after > 0 || SC.inter > 0;
+    if (SC.pull[team]) { if (!(d === -1 || d === -2) || SC.per !== 3) pullBack(team); continue; }
+    if (!G || !G.on || (d !== -1 && d !== -2) || SC.clk > (d === -1 ? 95 : 150) || SC.clk < 4) continue;
+    const fwd = car && car.team === team && teamDir(team) * car.x > -4, foHere = stopped && SC.dot && teamDir(team) * SC.dot[0] > 2;
+    if (fwd || foHere) pullOut(team);
+  }
+  if (SC.crowdT == null || pClock > SC.crowdT) { const close = SC.per === 3 && SC.clk < 150 && Math.abs(SC.score[0] - SC.score[1]) <= 1 && !SC.over; SC.crowdT = pClock + (close ? 4 + Math.random() * 4 : 14 + Math.random() * 12); if (close && SC.clk > 1) benchNoise(); }
+}
+function crowdLevel() {                                                // the murmur: a game night has a crowd (more at home), louder as it gets exciting
+  if (!SC.on || SC.mode !== '5') return null; SC.hype = Math.max(0, (SC.hype || 0) - 0.0025);
+  const home = !(SC.fx && SC.fx.home === false); return (home ? 0.045 : 0.022) * (1 + 1.6 * clamp(SC.hype || 0, 0, 1));
+}
+const benchPos = team => ({ x: BNG[team] ? BNG[team].door : 0, y: 1, z: BNG.z0 });
+function bigSave(e) {                                                   // our goalie stops one from in close or a hard one: sticks on the boards
+  const near = Math.hypot(PK.x - teamDir('visitors') * GX, PK.z) < 7.5 || Math.hypot(PK.vx, PK.vz) > 16; SC.hype = Math.min(1, (SC.hype || 0) + (near ? 0.35 : 0.15));
+  if (near && pClock - (SC.tapT || -9) > 6 && audio && st.sound) { SC.tapT = pClock; audio.taps(5 + Math.floor(Math.random() * 6), benchPos('ravens')); }
+}
+function benchNoise() {                                                 // a close one late: the bench is on its feet
+  if (!audio || !st.sound) return; audio.taps(3 + Math.floor(Math.random() * 4), benchPos('ravens')); SC.hype = Math.min(1, (SC.hype || 0) + 0.2);
+  const B = SC.lines && SC.lines.ravens ? SC.lines.ravens.flat().filter(q => q.bench && q.p && q.p.name) : []; if (B.length && Math.random() < 0.6) { const q = B[Math.floor(Math.random() * B.length)], L = SC.score[0] < SC.score[1] ? ['Come on lads, one more!', 'Get it deep, get it deep!', 'Shoot it!', 'Bodies to the net!'] : SC.score[0] > SC.score[1] ? ['Get it out!', 'Big minute, boys!', 'Clear it!', 'Hold on!'] : ['Next goal wins it!', 'Come on Ravens!', 'Big shift now!', 'Let\'s go boys!']; say(q.p, L[Math.floor(Math.random() * L.length)], { hold: 2 }); }
+}
+function pullOut(team) {
+  const G = gkOf(team); SC.pull[team] = true; G.pulled = true; G.hold = 0; penEnforce();
+  if (team === 'ravens') { toast('Crofty: "Goalie out! Extra man, get it to the net!"', 2.4); SC.msg = 'Ravens pull the goalie'; } else { toast(oppN() + ' pull their goalie: empty net', 2.2); SC.msg = oppN() + ' pull the goalie'; }
+  SC.msgT = pClock + 2.5; boardText();
+}
+function pullBack(team) { const G = gkOf(team); SC.pull[team] = false; if (G) { G.pulled = false; G.p.root.visible = G.on; goalHomes(); } penEnforce(); }
+function emptyNet(team) { const G = gkOf(team); return !!(G && G.pulled); }
 function scFrame(dt) {
   if (!SC.on) return;
-  hlRecord(dt);
+  hlRecord(dt); lateFrame(dt);
   const Q = SC.Qr || (SC.Qr = ravensQ()); SC.t += dt;
   if (SC.so && SC.so.on) { soFrame(dt, Q); return; }
   if (SC.endAt && pClock > SC.endAt) { SC.endAt = null; SC.per = 3; scPeriodEnd(); return; }
@@ -6875,7 +6953,7 @@ function scFrame(dt) {
     const F = SC.foH;
     if ((PK.htouch || -9) > F.t && (PK.htouch - F.t) > F.react - 0.06) { SC.foH = null; foScrum(); SC.my.fs = (SC.my.fs || 0) + 1; boardText(); }
     else if ((PK.htouch || -9) > F.t) { SC.foH = null; SC.foCls = { t: pClock + 0.18 }; SC.msg = 'You won the draw'; SC.msgT = pClock + 2; PK.lastT = 'ravens'; if (SC.st) SC.st.foW = (SC.st.foW || 0) + 1; SC.my.fw = (SC.my.fw || 0) + 1; boardText(); }
-    else if (pClock - F.t > F.react || BN.on) { SC.foH = null; PK.x = SC.dot[0]; PK.z = SC.dot[1]; scDropWin(F.v && SC.sk.includes(F.v) ? F.v : foTaker('visitors')); SC.my.fl = (SC.my.fl || 0) + 1; boardText(); }
+    else if (pClock - F.t > F.react || BN.on) { SC.foH = null; PK.x = SC.dot[0]; PK.z = SC.dot[1]; scDropWin(F.v && SC.sk.includes(F.v) ? F.v : foTaker('visitors')); SC.my.fl = (SC.my.fl || 0) + 1; if (F.set < 0) toast('Lost it: get your blade down by the dot before the drop', 1.8); boardText(); }
   }
   if (SC.msgT && pClock > SC.msgT) { SC.msgT = 0; SC.msg = ''; boardText(); }
   const stopped = SC.pause > 0 || SC.after > 0 || SC.inter > 0 || SC.over;
@@ -6883,7 +6961,7 @@ function scFrame(dt) {
   { const sec = Math.ceil(SC.clk); if (sec !== SC.hudSec) { SC.hudSec = sec; hudDraw(); } }
   if (SC.tc && SC.tc.last === 'you' && pClock - (PK.htouch || -9) < 0.05 && Math.hypot(PK.vx - S.vx, PK.vz - S.vz) > 9 && teamDir('ravens') * PK.vx > 4) SC.crash = { team: 'ravens', t: pClock, z: H.z };
   // shots on goal: a goalie stopping it
-  for (const e of EV) if (e.k === 'block' && e.kind === 'goalie') { const k = (e.x != null ? e.x : PK.x) * teamDir('ravens') > 0 ? 0 : 1; if (pClock - SC.shotT[k] > 0.8) { SC.shots[k]++; SC.shotT[k] = pClock; if (k === 0 && SC.tc.last === 'you') { SC.my.sh++; const lb = shotLab(); if (lb) { SC.msg = lb + ': saved'; SC.msgT = pClock + 2.5; } } } }
+  for (const e of EV) if (e.k === 'block' && e.kind === 'goalie') { const k = (e.x != null ? e.x : PK.x) * teamDir('ravens') > 0 ? 0 : 1; if (pClock - SC.shotT[k] > 0.8) { SC.shots[k]++; SC.shotT[k] = pClock; if (k === 1) bigSave(e); else SC.hype = Math.min(1, (SC.hype || 0) + 0.25); if (k === 0 && SC.tc.last === 'you') { SC.my.sh++; const lb = shotLab(); if (lb) { SC.msg = lb + ': saved'; SC.msgT = pClock + 2.5; } } } }
   const qf = s => s.q || (s.team === 'visitors' ? SC.Qopp || SC.Qv || (SC.Qv = skillQ(levelSk())) : Q);
   for (const s of SC.sk) { s.cool -= dt; s.poke -= dt; s.dec -= dt; s.prot -= dt; if (s.has && !stopped) skStolen(s, qf(s)); }
   const hum = humanHas();
@@ -7054,7 +7132,8 @@ function voxBuf(P, buf, rate, gain, at) {                                    // 
     const an = ctx.createAnalyser(); an.fftSize = 256; src.connect(g); g.connect(an); an.connect(pn); pn.connect(ctx.destination); src.start(at || 0);
     { const t0 = Math.max(ctx.currentTime, at || 0); (P.voxQ = P.voxQ || []).push({ an, t0, t1: t0 + buf.duration / rate }); P.voxQ.sort((a, b) => a.t0 - b.t0); }
     const near = at != null || Math.hypot(P.s.x - HEADW.x, P.s.z - HEADW.z) < 6 || (playLive() && !BN.on);   // on the bench or off the ice, a shout from out on the ice doesn't shut the mic or cut you off
-    if (near) MIC.gate = Math.max(MIC.gate, nowS() + Math.max(0, (at || 0) - ctx.currentTime) + buf.duration / rate + 0.3);       // the mic doesn't take his voice for yours
+    const vEnd = nowS() + Math.max(0, (at || 0) - ctx.currentTime) + buf.duration / rate + 0.3;
+    if (near) MIC.gate = Math.max(MIC.gate, vEnd); else MIC.duck = Math.max(MIC.duck, vEnd);   // a far-off shout: the mic stays open but needs a clearly louder voice (yours, right at it) to start       // the mic doesn't take his voice for yours
     return buf.duration / rate;
   } catch (e) { return 0; }
 }
@@ -7211,7 +7290,7 @@ function careerDone(f, what, extra) {
 // ---- talking out loud. Hands-free: the mic listens and a sentence is picked out by its loudness against the room's own noise. Or hold A.
 // What you say goes to your server: a quick call ("Shoot!", "D to D", "Pass!") becomes the call; anything else goes to the teammate you are
 // looking at, who answers out loud.
-const MIC = { on: false, ctx: null, stream: null, ring: null, rp: 0, total: 0, sr: 48000, lvl: 0, floor: 0.006, speak: false, above: 0, below: 0, start: 0, busy: false, gate: 0, ptt: false, hist: {}, err: '', sent: 0 };
+const MIC = { on: false, ctx: null, stream: null, ring: null, rp: 0, total: 0, sr: 48000, lvl: 0, floor: 0.006, speak: false, above: 0, below: 0, start: 0, busy: false, gate: 0, duck: 0, queued: null, ptt: false, hist: {}, err: '', sent: 0 };
 const nowS = () => performance.now() / 1000;
 function micCtx() { if (!MIC.ctx) { try { MIC.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { MIC.ctx = null; } } return MIC.ctx; }
 async function micStart() {
@@ -7251,18 +7330,18 @@ function micChunk(a) {
   MIC.total += a.length;
   const rms = Math.sqrt(s / a.length), dt = a.length / MIC.sr; MIC.lvl = rms;
   if (MIC.ptt) return;                                                    // holding A: the button decides
-  const gated = MIC.busy || nowS() < MIC.gate || st.talk !== 'free' || !st.inVR || MENU.open || (PH.open && !(PH.scr === 'thread' && PH.th && !PH.th.busy));
-  const thr = Math.max(0.012, MIC.floor * 3.2);
+  const gated = nowS() < MIC.gate || st.talk !== 'free' || !st.inVR || MENU.open || (PH.open && !(PH.scr === 'thread' && PH.th && !PH.th.busy));
+  const duck = nowS() < MIC.duck, thr = Math.max(0.012, MIC.floor * 3.2) * (duck ? 2.2 : 1);
   if (!MIC.speak) {
     if (gated) { MIC.above = 0; return; }
-    if (rms > thr) { MIC.above += dt; if (MIC.above >= 0.15) { MIC.speak = true; MIC.below = 0; MIC.start = MIC.total - Math.round((MIC.above + 0.25) * MIC.sr); } }
+    if (rms > thr) { MIC.above += dt; if (MIC.above >= 0.15) { MIC.speak = true; MIC.below = 0; MIC.voiced = 0; MIC.start = MIC.total - Math.round((MIC.above + 0.25) * MIC.sr); } }
     else { MIC.above = 0; MIC.floor = clamp(MIC.floor * 0.97 + rms * 0.03, 0.002, 0.05); }
     return;
   }
   if (gated && nowS() < MIC.gate) { MIC.speak = false; return; }          // a teammate started talking over you: that was probably him
-  MIC.below = rms < thr * 0.7 ? MIC.below + dt : 0;
+  const thr2 = Math.max(0.012, MIC.floor * 3.2); MIC.below = rms < thr2 * 0.7 ? MIC.below + dt : 0; if (rms > thr2 * 1.5) MIC.voiced = (MIC.voiced || 0) + dt;
   const len = (MIC.total - MIC.start) / MIC.sr;
-  if (MIC.below >= 0.5 || len >= 8) { MIC.speak = false; const end = MIC.total - Math.round(Math.max(0, MIC.below - 0.15) * MIC.sr); if ((end - MIC.start) / MIC.sr >= 0.4) micSend(micCut(MIC.start, end)); }
+  if (MIC.below >= 0.5 || len >= 8) { MIC.speak = false; const end = MIC.total - Math.round(Math.max(0, MIC.below - 0.15) * MIC.sr); if ((end - MIC.start) / MIC.sr >= 0.4 && (MIC.voiced || 0) >= 0.25) { const pcm = micCut(MIC.start, end); if (MIC.busy) MIC.queued = pcm; else micSend(pcm); } }   // (still answering the last one: this waits its turn rather than being lost)
 }
 function micPTT(down) {                                                   // A on the right controller
   if (!MIC.on) { if (down && st.talk !== 'off') { if (!brainOK()) toast('Talking needs your server: set it up on the start page', 3); else micStart(); } return; }
@@ -7349,6 +7428,7 @@ async function micSend(pcm) {
   rec.ms = Math.round((nowS() - t0) * 1000); MIC.last = rec;
   TALKLOG.push({ at: CAR.place || (SC.on ? (BN.on ? 'bench' : 'ice') : DR.on ? 'drill' : 'rink'), to: to || '-', i: rec.intent || '', h: String(rec.heard || '').slice(0, 50), rep: rec.tReply !== undefined, ms: rec.ms, e: rec.err || undefined }); if (TALKLOG.length > 40) TALKLOG.shift(); run.talk = run.talk || []; run.talk.push(rec); MENU.dirty = true;
   await MIC.dq; MIC.busy = false;
+  if (MIC.queued) { const q = MIC.queued; MIC.queued = null; micSend(q); }
 }
 function voiceCommand(c) {
   if (c === 'shoot') myCall('shoot');
@@ -7559,6 +7639,7 @@ function drawPhone() {
   else if (PH.scr === 'role') phRole(y0);
   else if (PH.scr === 'wl') phWL(y0);
   else if (PH.scr === 'iq') phIQ(y0);
+  else if (PH.scr === 'debrief') phDebrief(y0);
   else if (PH.scr === 'tour') { if (vc.tour) phTour(y0); else phHome(y0); }
   if (PH.scr !== 'thread') {                                            // bottom bar
     const un = Object.keys(vc && vc.unread || {}).length;
@@ -7586,7 +7667,8 @@ function phHome(y) {
     pg.textAlign = 'left'; pg.fillStyle = k === nx ? '#ffffff' : '#c9bde3'; pg.font = '600 27px system-ui, sans-serif'; pg.fillText(stepName(k), 58, yy + 30);
     pg.textAlign = 'right'; pg.fillStyle = s === 1 ? '#7fd49a' : s === 2 ? '#9a8fb3' : k === nx ? '#e0a928' : '#6f6390'; pg.font = '700 22px system-ui, sans-serif'; pg.fillText(s === 1 ? 'DONE' : s === 2 ? 'SKIPPED' : k === nx ? 'NEXT' : '', W - 58, yy + 30);
   });
-  if (vc.last) { pg.textAlign = 'left'; pg.fillStyle = '#b9a8d8'; pg.font = '500 22px system-ui, sans-serif'; pWrap(vc.last.line, W - 88, '500 22px system-ui, sans-serif').slice(0, 2).forEach((l, k) => pg.fillText(l, 44, y + 545 + k * 28)); }
+  if (vc.lastDeb && !vc.lastDeb.done) pBtn(34, y + 530, W - 68, 60, 'Your debrief from the last game', '#8a3b1c', () => { PH.scr = 'debrief'; PH.scroll = 0; }, 23);
+  else if (vc.last) { pg.textAlign = 'left'; pg.fillStyle = '#b9a8d8'; pg.font = '500 22px system-ui, sans-serif'; pWrap(vc.last.line, W - 88, '500 22px system-ui, sans-serif').slice(0, 2).forEach((l, k) => pg.fillText(l, 44, y + 545 + k * 28)); }
   if (PH.note) { pg.fillStyle = '#e0a928'; pg.font = '600 22px system-ui, sans-serif'; pWrap(PH.note, W - 88, '600 22px system-ui, sans-serif').slice(0, 3).forEach((l, k) => pg.fillText(l, 44, y + 612 + k * 28)); }
   if (nx) pBtn(34, y + 712, W - 68, 92, stepName(nx), '#5a2bb0', () => carGo(nx), 34);
   else pBtn(34, y + 712, W - 68, 92, vc.week >= CWEEKS ? 'End of the season' : 'Next week', '#5a2bb0', () => carNextWeek(), 34);
@@ -7919,8 +8001,9 @@ function carGo(k) {
   }
   if (k === 'train') {
     const L = vc.last, rot = DRILLS.map(x => x.id).filter(x => x !== 'shoot' && x !== 'defend');
-    const id = L && L.ga - L.gf >= 2 ? 'defend' : L && (L.sh || 0) < 2 ? 'shoot' : rot[(vc.week - 1 + vc.season * 7) % rot.length], d = DRILLS.find(x => x.id === id);
-    const why = TRAIN_WHY[id] || (d.how + (d.fd && d.fd.points ? ' Key thing: ' + d.fd.points[0] + '.' : d.script && d.script.coachingPoints && d.script.coachingPoints[0] ? ' Key thing: ' + d.script.coachingPoints[0].replace(/\.?$/, '.') : ''));
+    const sg = drillSuggest(), sgd = sg && sg[0] && DRILLS.find(x => x.id === sg[0].id) ? sg[0] : null;
+    const id = sgd ? sgd.id : L && L.ga - L.gf >= 2 ? 'defend' : L && (L.sh || 0) < 2 ? 'shoot' : rot[(vc.week - 1 + vc.season * 7) % rot.length], d = DRILLS.find(x => x.id === id);
+    const why = (sgd ? 'I\'ve been watching: ' + sgd.why.replace(/:.*$/, '') + '. ' : '') + (TRAIN_WHY[id] || (d.how + (d.fd && d.fd.points ? ' Key thing: ' + d.fd.points[0] + '.' : d.script && d.script.coachingPoints && d.script.coachingPoints[0] ? ' Key thing: ' + d.script.coachingPoints[0].replace(/\.?$/, '.') : '')));
     CAR.train = { id, name: d.name, msg: 'Training tonight: ' + d.name + '. ' + why + ' See you at the rink.' }; PH.scr = 'train'; return;
   }
   if (k === 'game') { const tips = ['Heads up in our end. Find your man before you find the puck.', 'Wingers, curl back and show your D a target.', 'Keep the breakouts simple. Simple wins games.', 'Skate hard through the neutral zone and make them pick.', 'Stick on the ice. Always.', 'Talk to each other. If you\'re thinking it, say it.', 'Short shifts. Come off when your legs say so.', 'Win the first five minutes and the rest gets easier.'];
@@ -7978,7 +8061,7 @@ async function pubLine(P, typed, drop) {                                 // one 
   let out = '';
   try { const r = await brainFetch('/talk', { typed, to: P.name, play: false, ctx: talkCtx(), hist: MIC.hist[P.name] || [] }, 20000); if (r && r.quota) quotaNote(); if (drop && (MIC.sent !== sent0 || MIC.busy)) { if (!MIC.busy && !(P.talkT > 0)) bubbleClear(P); MIC.npc = false; return ''; } if (r && r.reply) { out = r.reply; scnAdd(P.name, r.reply); (MIC.hist[P.name] = MIC.hist[P.name] || []).push({ role: 'assistant', content: r.reply }); if (CAR.place === 'room') roomCap(P, r.reply); await playReply(P, r.reply, r.audio); } else bubbleClear(P); }
   catch (e) { bubbleClear(P); }
-  if (drop) MIC.npc = false; else MIC.busy = false; return out;
+  if (drop) MIC.npc = false; else { MIC.busy = false; if (MIC.queued) { const q = MIC.queued; MIC.queued = null; micSend(q); } } return out;
 }
 function carPubLeave() {
   if (CAR.place !== 'pub') return; CAR.place = null;
@@ -8072,7 +8155,7 @@ function pubFrame(dt) {
     if (edge(0) && onSign[h]) { for (let i = 0; i < gp.buttons.length; i++) pb[i] = !!gp.buttons[i].pressed; leave(); return; }
     if (h === 'right') {
       const ax = gp.axes.length >= 4 ? gp.axes[2] : (gp.axes[0] || 0);
-      if (st.turn === 'smooth') { if (Math.abs(ax) > 0.2) rotateRig(-ax * 1.3 * dt, HEADW); }
+      if (st.turn === 'smooth') { if (Math.abs(ax) > 0.2) rotateRig(-ax * [0.8, 1.3, 2][st.smoothSp != null ? st.smoothSp : 1] * dt, HEADW); }
       else if (Math.abs(ax) < 0.35) pubArm = true; else if (pubArm && Math.abs(ax) > 0.75) { pubArm = false; rotateRig(-Math.sign(ax) * (st.turn === 'snap45' ? Math.PI / 4 : Math.PI / 6), HEADW); }
       if (st.talk !== 'off') { const aD = !!(gp.buttons[4] && gp.buttons[4].pressed); if (aD !== MIC.ptt) micPTT(aD); }
     }
@@ -8197,8 +8280,64 @@ function carRecord(gf, ga, me, sim, goals, pens) {
 function carGameSim() { spApply(); if (!fxNow()) return; const f = fxNow(), s = simScore(RAV_R + (CAR.vc.conf - 55) / 1000 + ratAdj(), (+f.r || clubBy(f.opp)[1]) + formAdj(f.opp), f.tour ? 0 : f.home ? 1 : -1, 0, clubGk(f.opp) + gkNight(f)), g = Math.min(s[0], Math.random() < 0.35 ? 1 : 0), a = Math.min(s[0] - g, Math.random() < 0.35 ? 1 : 0); carRecord(s[0], s[1], { g, a, sh: 1 + Math.floor(Math.random() * 3) }, true); PH.note = CAR.vc.last.line; PH.scr = 'home'; }
 function carGameDone() {
   CAR.step = null; CAR.oppGoals = (SC.goals || []).filter(g => g.t === 'O').map(g => ({ sl: g.osl || '', as: g.oal || '' })); carRecord(SC.score[0], SC.score[1], { g: SC.my.g, a: SC.my.a, sh: SC.my.sh }, false, (SC.goals || []).filter(g => g.t === 'R').map(g => ({ sc: g.sc, as: g.as })), (SC.pens || []).filter(p => p.team === 'ravens').map(p => p.nm));
-  PH.note = CAR.vc.last.line;
+  PH.note = CAR.vc.last.line; try { debBuild(); } catch (e) { }
   setTimeout(() => { if (SC.on) scStop(true); if (CAR.mode === 'career' && st.inVR) carRoom('post'); else carHub(); }, 6000);
+}
+// ---- the debrief after a game: your night in numbers (ice time, shifts, passes, shots, plus/minus, draws), where you spent your shifts, and
+// three quick questions to look back on it: how the hard moments felt, what went well, one thing for next time. Your answers are kept in
+// your journal and go to your server with the game, so you can talk them through later.
+const DEB_Q = [
+  ['How did you feel after your worst shift?', ['Rattled', 'Frustrated', 'Flat', 'Fine, moved on']],
+  ['What went well tonight?', null],
+  ['One thing for next game?', null],
+];
+const DEBKEY = 'ravens-vr3-games';
+function debStore() {                                                    // every 5 on 5 you play: your numbers, for the drill suggestions
+  const M = SC.my || {}; if (!(M.toi > 60)) return; let L = []; try { L = JSON.parse(localStorage.getItem(DEBKEY) || '[]'); } catch (e) { }
+  L.push({ pa: M.passA || 0, pc: M.passC || 0, px: M.passX || 0, sh: M.sh || 0, pm: (M.gf || 0) - (M.ga || 0), fw: M.fw || 0, fl: M.fl || 0, tk: M.tk || 0, toi: Math.round(M.toi) }); try { localStorage.setItem(DEBKEY, JSON.stringify(L.slice(-6))); } catch (e) { }
+}
+function drillSuggest() {                                                // from your last three games: the drill that works on what's been going wrong
+  let L = []; try { L = JSON.parse(localStorage.getItem(DEBKEY) || '[]').slice(-3); } catch (e) { } if (!L.length) return null;
+  const sum = k => L.reduce((a, g) => a + (g[k] || 0), 0), n = L.length, pa = sum('pa'), pc = sum('pc'), px = sum('px'), sh = sum('sh') / n, pm = sum('pm'), fo = sum('fw') + sum('fl');
+  const out = [];
+  if (pa >= 8 && px / pa >= 0.25) out.push({ id: 'breakout', why: px + ' of your last ' + pa + ' passes picked off: clean breakout passes' });
+  if (pa >= 8 && pc / pa < 0.6) out.push({ id: 'give', why: Math.round(100 * pc / pa) + '% of your passes found a teammate lately: give-and-go' });
+  if (sh < 3) out.push({ id: 'shoot', why: 'Only ' + sh.toFixed(1) + ' shots a game lately: get shots off' });
+  if (pm <= -3) out.push({ id: 'defend', why: 'On the ice for more against than for (' + pm + '): defending 1 on 1' });
+  if (fo >= 8 && sum('fl') / fo > 0.6) out.push({ id: 'oneone', why: 'Losing draws, so win it back: 1 on 1 battles' });
+  return out.length ? out : [{ id: 'twoone', why: 'Your numbers look good: keep sharp on the 2 on 1' }];
+}
+function debBuild() {
+  const vc = CAR.vc, M = SC.my || {}, f = SC.fx || {}; if (!vc) return;
+  const pa = M.passA || 0, pc = M.passC || 0, fo = (M.fw || 0) + (M.fl || 0), pm = (M.gf || 0) - (M.ga || 0);
+  const good = [], next = [];
+  if (pa >= 5 && pc / pa >= 0.7) good.push('My passing'); if ((M.sh || 0) >= 5 || (M.close || 0) >= 1) good.push('Getting to the net'); if ((M.tk || 0) >= 8) good.push('Winning pucks back'); if (pm > 0) good.push('Being on for goals'); good.push('Staying calm', 'My effort');
+  if ((M.sh || 0) < 3) next.push('Shoot more'); if (pa >= 5 && pc / pa < 0.6) next.push('Move it quicker, simpler'); if (fo >= 4 && (M.fw || 0) / fo < 0.45) next.push('Win more draws'); if (pm < 0) next.push('Better in our end'); next.push('Talk more on the ice', 'Shake off mistakes faster');
+  vc.lastDeb = { s: vc.season, w: vc.week, opp: f.opp || 'Visitors', sc: SC.score.slice(), toi: Math.round(M.toi || 0), shifts: M.shifts || 0, pa, pc, px: M.passX || 0, sh: M.sh || 0, g: M.g || 0, a: M.a || 0, tk: M.tk || 0, pm, fw: M.fw || 0, fl: M.fl || 0, heat: (M.heat || []).slice(), good: [...new Set(good)].slice(0, 4), next: [...new Set(next)].slice(0, 4), ans: [], done: false };
+  carSave(); toast('Your debrief is on your phone', 2.4);
+}
+function debAnswer(k, a) {
+  const D = CAR.vc && CAR.vc.lastDeb; if (!D) return; D.ans[k] = a;
+  if (D.ans.filter(Boolean).length === 3 && !D.done) { D.done = true; const vc = CAR.vc; (vc.journal = vc.journal || []).push({ s: D.s, w: D.w, opp: D.opp, sc: D.sc, a: D.ans.slice() }); vc.journal = vc.journal.slice(-60);
+    brainSession({ name: 'Debrief', mode: 'debrief', opp: D.opp, rs: D.sc[0], vs: D.sc[1], toi: D.toi, shifts: D.shifts, passes: D.pa + '/' + D.pc, pm: D.pm, q: DEB_Q.map(q => q[0]), ans: D.ans.slice() }); toast('Saved to your journal', 1.6); }
+  carSave();
+}
+function phDebrief(y) {
+  const D = CAR.vc.lastDeb, W = PHW; if (!D) { PH.scr = 'home'; return phHome(y); }
+  pg.textAlign = 'left'; pg.fillStyle = '#ffffff'; pg.font = '800 30px system-ui, sans-serif'; pg.fillText('Debrief: Ravens ' + D.sc[0] + '-' + D.sc[1] + ' ' + clubShort(D.opp), 44, y + 20);
+  const mm = Math.floor(D.toi / 60), ss = String(D.toi % 60).padStart(2, '0'), st2 = [['Ice time', mm + ':' + ss], ['Shifts', D.shifts + (D.shifts ? ' (' + Math.round(D.toi / D.shifts) + 's)' : '')], ['Passes', D.pa ? D.pc + '/' + D.pa + ' (' + Math.round(100 * D.pc / D.pa) + '%)' : '-'], ['Shots', String(D.sh)], ['Points', D.g + 'G ' + D.a + 'A'], ['+/-', (D.pm > 0 ? '+' : '') + D.pm], ['Takeaways', String(D.tk)], ['Draws', D.fw + D.fl ? D.fw + '/' + (D.fw + D.fl) : '-']];
+  st2.forEach(([l, v], i) => { const x = 44 + (i % 4) * 130, yy = y + 56 + Math.floor(i / 4) * 64; pg.fillStyle = '#9a8fb3'; pg.font = '600 17px system-ui, sans-serif'; pg.fillText(l, x, yy); pg.fillStyle = '#ffffff'; pg.font = '700 23px system-ui, sans-serif'; pg.fillText(v, x, yy + 28); });
+  // where you skated: a heat map, our end on the left
+  let yy = y + 196; pg.fillStyle = '#e0a928'; pg.font = '700 20px system-ui, sans-serif'; pg.fillText('Where you spent your shifts', 44, yy); yy += 16;
+  const cw = (W - 88) / 12, ch = 30, mx = Math.max(1, ...D.heat); pRect(44, yy, W - 88, ch * 5, 14, '#f1f3f7');
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 12; i++) { const v = (D.heat[j * 12 + i] || 0) / mx; if (v > 0.02) { pg.fillStyle = 'rgba(90,43,176,' + (0.15 + 0.8 * v).toFixed(2) + ')'; pg.fillRect(44 + i * cw, yy + j * ch, cw, ch); } }
+  pg.strokeStyle = '#2f5fd0'; pg.lineWidth = 3; for (const fx of [0.375, 0.625]) { pg.beginPath(); pg.moveTo(44 + fx * (W - 88), yy); pg.lineTo(44 + fx * (W - 88), yy + ch * 5); pg.stroke(); } pg.strokeStyle = '#d23a3a'; pg.beginPath(); pg.moveTo(W / 2, yy); pg.lineTo(W / 2, yy + ch * 5); pg.stroke();
+  pg.fillStyle = '#6f6390'; pg.font = '600 15px system-ui, sans-serif'; pg.fillText('our end', 50, yy + ch * 5 + 16); pg.textAlign = 'right'; pg.fillText('their end', W - 50, yy + ch * 5 + 16); pg.textAlign = 'left';
+  yy += ch * 5 + 40;
+  DEB_Q.forEach(([q, opts0], k) => { const opts = opts0 || (k === 1 ? D.good : D.next); pg.textAlign = 'left'; pg.fillStyle = '#ffffff'; pg.font = '700 21px system-ui, sans-serif'; pg.fillText(q, 44, yy); yy += 14;
+    opts.slice(0, 4).forEach((o, i) => { const bw = (W - 88 - 18) / 2, x = 44 + (i % 2) * (bw + 18), by = yy + Math.floor(i / 2) * 52; pBtn(x, by, bw, 46, o, D.ans[k] === o ? '#5a2bb0' : '#2a1a44', () => debAnswer(k, o), 18); });
+    yy += Math.ceil(Math.min(4, opts.length) / 2) * 52 + 22; });
+  if (D.done) { pg.textAlign = 'left'; pg.fillStyle = '#7fd49a'; pg.font = '600 19px system-ui, sans-serif'; pg.fillText('In your journal. Good work tonight.', 44, yy); }
 }
 function carAbort() { if (CAR.step === 'train' || CAR.step === 'game') { CAR.step = null; PH.note = 'Stopped part way: start it again when you\'re ready.'; } }
 function carNextWeek() {
@@ -9001,7 +9140,66 @@ function pvSim(d) {
   }
   return F;
 }
+// ---- between periods: Crofty's board. Where each side's shots came from this period (and the goals), what he makes of it, and what changes:
+// a tactic for the rest of the night (tighter in our end, simpler plays, get to the net, go after them). Point at "Back out there" to go.
+function shotLog(team, x, z) { if (!SC.on || SC.mode !== '5') return; const d = teamDir('ravens'); (SC.shotLog = SC.shotLog || []).push({ t: team, u: d * x, v: d * z, per: SC.per, at: pClock }); }
+function ibPlan() {
+  const per = SC.per, L = (SC.shotLog || []).filter(q => q.per === per), us = L.filter(q => q.t === 'ravens'), them = L.filter(q => q.t !== 'ravens');
+  const snap = SC.perSnap || (SC.perSnap = {}), prev = snap[per - 1] || { sh: [0, 0], g: [0, 0], to: [0, 0], fw: 0, fl: 0 }, T = SC.st || {}, now = { sh: SC.shots.slice(), g: SC.score.slice(), to: (T.to || [0, 0]).slice(), fw: (SC.my && SC.my.fw) || 0, fl: (SC.my && SC.my.fl) || 0 }; snap[per] = now;
+  const sh = [now.sh[0] - prev.sh[0], now.sh[1] - prev.sh[1]], g = [now.g[0] - prev.g[0], now.g[1] - prev.g[1]], to = now.to[0] - prev.to[0];
+  const slotA = them.filter(q => q.u < -GX + 9 && Math.abs(q.v) < 4).length, left = them.filter(q => q.v < -2).length, right = them.filter(q => q.v > 2).length;
+  const notes = [], adj = SC.adj || (SC.adj = { sys: {}, bias: {} }); let change = '';
+  const cl = SC.score[0] - SC.score[1];
+  notes.push('Shots on goal that period: us ' + sh[0] + ', them ' + sh[1] + '. Goals ' + g[0] + '-' + g[1] + '.');
+  if (them.length >= 5 && (left >= them.length * 0.62 || right >= them.length * 0.62)) notes.push('They\'re coming down our ' + (left > right ? 'left' : 'right') + ' every time: ' + (left > right ? 'left' : 'right') + ' D, stand them up at the line.');
+  if (slotA >= 4) { notes.push(slotA + ' shots from our slot. Too easy: collapse, sticks in lanes.'); adj.sys.dz = 'collapse'; change = change || 'Tighter in our end: we collapse to the slot.'; }
+  if (sh[1] >= sh[0] + 6) { notes.push('We\'re getting outshot. Simple: get it deep and change.'); adj.bias.Ndump = 0.05; adj.bias.Dclear = 0.04; change = change || 'Simple hockey: get it out, get it deep.'; }
+  else if (to >= 14 && to >= (now.to[1] - prev.to[1]) + 5) { notes.push('Too many giveaways (' + to + '). Make the safe play.'); adj.bias.Dclear = 0.04; adj.bias.Ncarry = -0.03; change = change || 'Safe plays: chip it out, no hope passes.'; }
+  if (sh[0] >= sh[1] + 4 && g[0] <= g[1]) { notes.push('Plenty of shots, their goalie sees them all. Bodies in front.'); adj.net = true; change = change || 'Get to the net: tips, screens, rebounds.'; }
+  if (per === 2 && cl < 0) { notes.push('One period left and we\'re behind. Go after them.'); adj.sys.fc = 'aggressive'; change = change || 'We forecheck hard: two in on the puck.'; }
+  if (per === 2 && cl > 0 && !change) { notes.push('We\'re ahead. Keep it simple, don\'t give them anything.'); adj.sys.fc = 'trap'; change = 'Protect it: one man in, the rest stay above.'; }
+  if (now.fw + now.fl - prev.fw - prev.fl >= 4 && now.fl - prev.fl >= (now.fw - prev.fw) * 2) notes.push('We\'re losing draws, Drew. Blade down by the dot early.');
+  if (SC.fx && SC.fx.style && STYLE_TXT[SC.fx.style]) notes.push('Remember, they ' + STYLE_TXT[SC.fx.style] + '.');
+  if (!change) change = 'No changes. Same again.';
+  SC.ib = { per, us, them, goals: (SC.goalLog || []).filter(q => q.per === per), notes: notes.slice(0, 4), change, sh, g };
+  return SC.ib;
+}
+function ibOpen() {
+  if (DBD.open || !SC.on) return; const P = ibPlan();
+  DBD.open = true; DBD.kind = 'inter'; DBD.d = null; DBD.t = 0; DBD.place = true; DBD.hov = -1; DBD.drawT = 0;
+  stickOn = false; showStick(false); for (const k of ['left', 'right']) { const g0 = hands[k] && hands[k].grip.children[0]; if (g0) g0.visible = true; }
+  S.vx = S.vz = 0; ibDraw();
+  const line = P.notes.slice(1, 3).join(' ') + ' ' + (P.change !== 'No changes. Same again.' ? 'So: ' + P.change : 'Same again.'); crofLive(line);
+}
+function crofLive(text) {                                                // Crofty says it out loud (his voice from your server), and it's on the board anyway
+  if (!brainOK() || !audio || !audio.ctx || !st.sound) return;
+  brainFetch('/say', { text: text.slice(0, 220), to: 'Crofty' }, 12000).then(j => { if (!j || !j.audio || !audio || !audio.ctx) return; const b = Uint8Array.from(atob(j.audio), c => c.charCodeAt(0)).buffer;
+    audio.ctx.decodeAudioData(b, buf => { const src = audio.ctx.createBufferSource(), gn = audio.ctx.createGain(); gn.gain.value = 1.4; src.buffer = buf; src.connect(gn); gn.connect(audio.ctx.destination); src.start(); MIC.gate = Math.max(MIC.gate, nowS() + buf.duration + 0.3); }, () => { }); }).catch(() => { });
+}
+function ibDraw() {
+  const g = pvg, W = PVW, P = SC.ib; DBD.hits = []; if (!P) return;
+  g.clearRect(0, 0, W, PVH); g.fillStyle = '#f4f1ea'; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, W, PVH, 36); else g.rect(0, 0, W, PVH); g.fill();
+  g.fillStyle = '#5a2bb0'; g.fillRect(0, 0, W, 112); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e0a928'; g.font = '700 26px system-ui, sans-serif'; g.fillText('INTERMISSION · CROFTY\'S BOARD', 40, 36);
+  g.fillStyle = '#ffffff'; g.font = '800 44px system-ui, sans-serif'; g.fillText('After the ' + ordN(P.per) + ': Ravens ' + SC.score[0] + ', ' + oppN() + ' ' + SC.score[1], 40, 80);
+  const s = 4.7, x0 = (W - 200 * s) / 2, y0 = 136, X = u => x0 + (u / FT + 100) * s, Y = v => y0 + (42.5 + v / FT) * s;
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#26303d'; g.lineWidth = 3; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, 200 * s, 85 * s, 28 * s); else g.rect(x0, y0, 200 * s, 85 * s); g.fill(); g.stroke();
+  const vline = (xf, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0 + (xf + 100) * s, y0 + 2); g.lineTo(x0 + (xf + 100) * s, y0 + 85 * s - 2); g.stroke(); };
+  vline(0, '#d23a3a', 4); vline(25, '#2f5fd0', 6); vline(-25, '#2f5fd0', 6); vline(89, '#d23a3a', 2); vline(-89, '#d23a3a', 2);
+  g.fillStyle = '#7d8796'; g.font = '600 18px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('our end', x0 + 38 * s, y0 + 85 * s + 20); g.fillText('attacking  →', x0 + 162 * s, y0 + 85 * s + 20);
+  const dot = (q, col) => { g.fillStyle = col; g.beginPath(); g.arc(X(q.u), Y(q.v), 8, 0, 7); g.fill(); };
+  for (const q of P.them) dot(q, 'rgba(178,32,42,0.75)'); for (const q of P.us) dot(q, 'rgba(90,43,176,0.75)');
+  for (const q of P.goals) { g.fillStyle = q.t === 'ravens' ? '#e0a928' : '#b3202a'; g.font = '800 34px system-ui, sans-serif'; g.fillText('★', X(q.u), Y(q.v)); }
+  g.textAlign = 'left'; g.font = '600 20px system-ui, sans-serif'; g.fillStyle = '#5a2bb0'; g.fillText('● our shots (' + P.us.length + ')', 40, y0 + 85 * s + 52); g.fillStyle = '#b3202a'; g.fillText('● their shots (' + P.them.length + ')', 300, y0 + 85 * s + 52); g.fillStyle = '#7d6a20'; g.fillText('★ goals', 560, y0 + 85 * s + 52);
+  let y = y0 + 85 * s + 100; g.fillStyle = '#5a2bb0'; g.font = '700 24px system-ui, sans-serif'; g.fillText('CROFTY SAYS', 44, y); y += 38;
+  const wrap = (t, font, col, max) => { g.font = font; g.fillStyle = col; const w = t.split(' '); let ln = ''; for (const x of w) { if (g.measureText(ln + ' ' + x).width > max && ln) { g.fillText(ln, 44, y); y += 36; ln = x; } else ln = ln ? ln + ' ' + x : x; } if (ln) { g.fillText(ln, 44, y); y += 36; } };
+  for (const n of P.notes) wrap('• ' + n, '500 26px system-ui, sans-serif', '#3a3a46', W - 90);
+  y += 8; g.fillStyle = '#efe2bf'; g.fillRect(28, y - 24, W - 56, 50); g.fillStyle = '#1a1a22'; g.font = '700 27px system-ui, sans-serif'; g.fillText('Change: ' + P.change, 44, y);
+  const btn = (x, yy, w, h, label, fill, act) => { const k = DBD.hits.length; DBD.hits.push({ x, y: yy, w, h, act }); g.fillStyle = fill; g.beginPath(); if (g.roundRect) g.roundRect(x, yy, w, h, 22); else g.rect(x, yy, w, h); g.fill(); if (DBD.hov === k) { g.lineWidth = 6; g.strokeStyle = '#e0a928'; g.stroke(); } g.fillStyle = '#ffffff'; g.font = '700 32px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(label, x + w / 2, yy + h / 2); g.textAlign = 'left'; };
+  btn(40, PVH - 120, W - 80, 88, 'Back out there', '#5a2bb0', () => pvClose(true));
+  pvTex.needsUpdate = true;
+}
 function pvOpen(d, onGo, onBack) {
+  DBD.kind = 'drill';
   DBD.onGo = onGo || (() => { FD.preview = false; }); DBD.onBack = onBack || (() => drillStop(true));
   DBD.open = true; DBD.d = d; DBD.vk = 0; DBD.F = pvSim(d); DBD.t = 0; DBD.place = true; DBD.hov = -1; DBD.drawT = 0;
   stickOn = false; showStick(false); for (const k of ['left', 'right']) { const g0 = hands[k] && hands[k].grip.children[0]; if (g0) g0.visible = true; }
@@ -9010,6 +9208,7 @@ function pvOpen(d, onGo, onBack) {
 function pvClose(go) {
   if (!DBD.open) return; DBD.open = false; pvM.visible = false; for (const h of ['left', 'right']) { lasers[h].visible = false; dots[h].visible = false; }
   run.skip = Math.max(run.skip, 20); run.last = 0; if (audio) audio.click(true);
+  if (DBD.kind === 'inter') { DBD.kind = ''; stickOn = true; showStick(true); for (const k of ['left', 'right']) { const g0 = hands[k] && hands[k].grip.children[0]; if (g0) g0.visible = false; } toast('Back out there', 1.2); return; }
   if (go) { toast('Grab your stick. Here we go', 1.5); DBD.onGo(); } else DBD.onBack();
 }
 function pvDraw() {
@@ -9055,7 +9254,8 @@ function pvDraw() {
 function pvFrame(dt) {
   const s = renderer.xr.getSession(); if (!s) return;
   if (DBD.place) { DBD.place = false; const f = HF, hp = HEADW, y = Math.max(1.05, hp.y - 0.15); pvM.position.set(hp.x + f.x * 1.25, y, hp.z + f.z * 1.25); pvM.lookAt(hp.x, y, hp.z); pvM.visible = true; pvM.updateMatrixWorld(true); }
-  DBD.t += dt; const end = DBD.F.length / 15;
+  DBD.t += dt; const end = DBD.kind === 'inter' ? 1e9 : DBD.F.length / 15;
+  if (DBD.kind === 'inter' && DBD.t > 45) { pvClose(true); return; }
   if (DBD.t > end + 1.8) { DBD.t = 0; const V = DBD.d.variants; if (V && V.length > 1) { DBD.vk = ((DBD.vk || 0) + 1) % V.length; DBD.d = Object.assign({}, DBD.d, V[DBD.vk]); DBD.F = pvSim(DBD.d); } }   // a drill with calls: show each one in turn
   let hv = -1; for (const h of ['left', 'right']) { const k = panelRay(h, pvM, PVPW, PVPH, PVW, PVH, DBD.hits); if (k >= 0) hv = k; DBD['h' + h] = k; }
   if (hv !== DBD.hov) { DBD.hov = hv; if (hv >= 0) buzz('right', 0.1, 8); }
@@ -9066,8 +9266,8 @@ function pvFrame(dt) {
     if (edge(0) && DBD['h' + h] >= 0 && DBD.hits[DBD['h' + h]]) { buzz(h, 0.3, 25); DBD.hits[DBD['h' + h]].act(); }
     for (let i = 0; i < gp.buttons.length; i++) pb[i] = !!gp.buttons[i].pressed;
   }
-  DBD.drawT += dt; if (DBD.open && DBD.drawT > 1 / 20) { DBD.drawT = 0; pvDraw(); }
-  fdMoveAll(dt); updateToast(dt);
+  DBD.drawT += dt; if (DBD.open && DBD.drawT > 1 / 20) { DBD.drawT = 0; if (DBD.kind === 'inter') ibDraw(); else pvDraw(); }
+  if (DBD.kind !== 'inter') fdMoveAll(dt); updateToast(dt);
 }
 
 // ---------------------------------------------------------------- the dressing room
@@ -9345,7 +9545,7 @@ function roomFrame(dt) {
     if (edge(0) && hv[h] >= 0 && RM.hits[hv[h]]) { for (let i = 0; i < gp.buttons.length; i++) pb[i] = !!gp.buttons[i].pressed; RM.hits[hv[h]].act(); return; }
     if (h === 'right') {
       const ax = gp.axes.length >= 4 ? gp.axes[2] : (gp.axes[0] || 0);
-      if (st.turn === 'smooth') { if (Math.abs(ax) > 0.2) rotateRig(-ax * 1.3 * dt, HEADW); }
+      if (st.turn === 'smooth') { if (Math.abs(ax) > 0.2) rotateRig(-ax * [0.8, 1.3, 2][st.smoothSp != null ? st.smoothSp : 1] * dt, HEADW); }
       else if (Math.abs(ax) < 0.35) RM.arm = true; else if (RM.arm && Math.abs(ax) > 0.75) { RM.arm = false; rotateRig(-Math.sign(ax) * (st.turn === 'snap45' ? Math.PI / 4 : Math.PI / 6), HEADW); }
       if (st.talk !== 'off') { const aD = !!(gp.buttons[4] && gp.buttons[4].pressed); if (aD !== MIC.ptt) micPTT(aD); }
     }
@@ -9499,6 +9699,7 @@ function pkEffects(dt) {
     } else if (e.k === 'touchv') {
       kp.tN++; kp.tSum += e.v; kp.tRel += e.r; kp.tMax = Math.max(kp.tMax, e.r);
     } else if (e.k === 'launch') {
+      if (SC.on && e.v > 10 && !BN.on && Math.sign(PK.vx) === teamDir('ravens') && Math.abs(PK.vx) > 3) shotLog('ravens', PK.x, PK.z);
       const k = e.v * 3.6; kp.hits++; kp.last = k; if (k > kp.best) kp.best = k; st.topKmh = kp.best;
       if (e.v > 10 && Math.abs(PK.vx) > 3) {                       // a shot at a net: where would it cross the goal line?
         const tg = (Math.sign(PK.vx) * GX - PK.x) / PK.vx;
@@ -9625,6 +9826,7 @@ function menuRows(tab) {
     R.push({ l: 'Retirements (from 50)', v: () => st.retire !== false ? 'On' : 'Off', s: () => setSetting('retire', st.retire === false) });
     R.push({ l: 'Real faces', v: () => st.faces !== false ? 'On' : 'Off', s: () => { setSetting('faces', st.faces === false); for (const n in FACE.tex) faceRefresh(n); } });
     R.push({ l: 'Calls on the ice', v: () => st.calls !== false ? 'On' : 'Off', s: () => setSetting('calls', st.calls === false) });
+    R.push({ l: 'Faceoffs', v: () => st.foMe === 'always' ? 'I take every draw I\'m on for' : 'Only when I\'m at centre', s: () => setSetting('foMe', st.foMe === 'always' ? 'c' : 'always') });
     R.push({ l: 'AI thoughts (labels)', v: () => st.aiThink ? 'On' : 'Off', s: () => { setSetting('aiThink', !st.aiThink); thinkFrame(); } });
     R.push({ l: 'Bench', v: () => st.autoSkip ? 'Auto-skip to my shift' : 'Watch the other lines (B skips)', s: () => setSetting('autoSkip', !st.autoSkip) });
     for (const [key, lab] of [['fc', 'Forecheck'], ['dz', 'In our end'], ['d', 'The D']]) R.push({ l: lab, v: () => (SYS_OPT[key].find(o => o[0] === sysOf('ravens')[key]) || SYS_OPT[key][0])[1], s: d => { const O = SYS_OPT[key], i = O.findIndex(o => o[0] === sysOf('ravens')[key]); st.sys = Object.assign({}, st.sys || {}, { [key]: O[cyc(O.length, i < 0 ? 0 : i, d)][0] }); saveSettings(); } });
@@ -9659,7 +9861,8 @@ function menuRows(tab) {
   ];
   if (tab === 4) return [
     ...(CAR.mode === 'career' ? [{ l: 'Career', v: () => CAR.step ? 'Stop and go back to your phone' : 'Back to your phone', s: () => { closeMenu(); carAbort(); carHub(); } }] : []),
-    { l: 'Drill', v: () => DRILLS[st.drillI].name, s: d => setSetting('drillI', cyc(DRILLS.length, st.drillI, d)) },
+    ...(drillSuggest() ? [{ l: 'Suggested from your games', v: () => { const g = drillSuggest()[0], d = DRILLS.find(x => x.id === g.id); return (d ? d.name : g.id) + ' (tap to pick it)'; }, s: () => { const g = drillSuggest()[0], i = DRILLS.findIndex(x => x.id === g.id); if (i >= 0) setSetting('drillI', i); toast(g.why, 3); } }] : []),
+    { l: 'Drill', v: () => DRILLS[st.drillI].name + (drillSuggest() && drillSuggest().some(g => g.id === DRILLS[st.drillI].id) ? '  ★ suggested' : ''), s: d => setSetting('drillI', cyc(DRILLS.length, st.drillI, d)) },
     { l: DR.on ? 'Stop the drill' : 'Start it (the menu closes)', v: () => DR.on ? 'Stop' : 'Start', s: () => { if (DR.on) drillStop(); else { closeMenu(); drillStart(DRILLS[st.drillI].id); } } },
     { l: 'Scrimmage', v: () => SC.on ? (SC.over ? 'New game' : 'Stop') : 'Start', s: () => { if (SC.on && !SC.over) scStop(); else { if (SC.on) scStop(true); closeMenu(); scStart(); } } },
     { l: 'Random game against a real club', v: () => SC.on && SC.fx ? 'vs ' + SC.fx.opp : 'Start', s: () => { if (SC.on) scStop(true); closeMenu(); scStart('5', randomFx()); } },
@@ -9674,8 +9877,11 @@ function menuRows(tab) {
     { l: 'Top speed', v: () => SPEED_NAMES[st.speed] + '  ' + Math.round(kmh(SPEEDS[st.speed])) + ' km/h', s: d => setSetting('speed', cyc(3, st.speed, d)) },
     { l: 'Steer by', v: () => st.steer === 'body' ? 'Your body' : 'Your head', s: () => setSetting('steer', st.steer === 'body' ? 'head' : 'body') },
     { l: 'Turning', v: () => ({ snap30: 'Snap 30°', snap45: 'Snap 45°', smooth: 'Smooth', off: 'Off' })[st.turn], s: d => setSetting('turn', ['snap30', 'snap45', 'smooth', 'off'][cyc(4, ['snap30', 'snap45', 'smooth', 'off'].indexOf(st.turn), d)]) },
+    { l: 'Smooth turn speed', v: () => ['Slow', 'Normal', 'Fast'][st.smoothSp != null ? st.smoothSp : 1] + (st.turn === 'smooth' ? '' : ' (smooth turning only)'), s: d => setSetting('smoothSp', cyc(3, st.smoothSp != null ? st.smoothSp : 1, d)) },
     { l: 'Comfort vignette', v: () => ['Off', 'Light', 'Medium', 'Strong'][st.vig], s: d => setSetting('vig', cyc(4, st.vig, d)) },
-    { l: 'Your height', v: () => ({ auto: 'Auto', standing: 'Standing', seated: 'Seated' })[st.height], s: d => setSetting('height', ['auto', 'standing', 'seated'][cyc(3, ['auto', 'standing', 'seated'].indexOf(st.height), d)]) },
+    { l: 'Comfort preset', v: () => 'Tap: snap 30°, strong vignette', s: () => { setSetting('turn', 'snap30'); setSetting('vig', 3); toast('Comfort preset on: snap turns and a strong vignette', 2); } },
+    { l: 'Your height', v: () => ({ auto: 'Auto', standing: 'Standing', seated: 'Seated (sit and play)' })[st.height], s: d => setSetting('height', ['auto', 'standing', 'seated'][cyc(3, ['auto', 'standing', 'seated'].indexOf(st.height), d)]) },
+    { l: 'Reset my height now', v: () => 'Stand (or sit) as you play, then tap', s: () => { calibReq = true; STK.calReq = true; } },
     { l: 'Crossovers and punch turns', v: () => st.assist ? 'On' : 'Off', s: () => setSetting('assist', !st.assist) }
   ];
   return [
@@ -10103,7 +10309,7 @@ $('copy').addEventListener('click', async () => {
   setTimeout(() => { out.textContent = ''; }, 4000);
 });
 if (/[?&]debug\b/.test(location.search)) window.__vr3 = window.__vr2 = { applyStickMeshes, boardText, skateStep, boardsPush, netPush, SK2, SPEEDS, S, st, run, rig, camera, scene, renderer, vig, toast, calibrate, applyLevel, resetRun, buildResult, levelStats, puckFrame, placePuck, nextCurve, setCurve, stickSolve, puckAdvance, STK, PK, EV, CURVES, POWERS, PUCK, BL, makeProfile, curveById, H, hands, crowd, RK, BODY, headQ, shaftM, knobM, PARTS, ROLLS, PA, ASSISTS, LIFTS, hapQ, STA, MENU, rays, menuM, gloveL, gloveR, openMenu, closeMenu, drawMenu, menuRows, setSetting, setKeep, rotateRig, HEADW, HF, ICES, MATE, GOAL, OBST, AIM_T, DR, DFN, SC, scStart, scStop, drillStart, drillStop, teleportTo, othersInit, posePlayer, makePlayer, toWorld, goalFrame, puckAdvance, PA, get runNow() { return run; }, toggleHands, setHands, loGripDist, handsStep, GRAB_R, get handsOne() { return handsOne; }, get grabPend() { return grabPend; }, get keepOn() { return keepOn; }, get bladeM() { return bladeM; }, get stickOn() { return stickOn; }, get bladeSp() { return bladeSp; }, get pClock() { return pClock; }, get skInfo() { return skInfo; }, get audio() { return audio; }, get vigU() { return vigU; } };
-if (window.__vr3) Object.assign(window.__vr3, { RP, hlxPlay, HL, HLX, hlxSeasonEnd, hlxGet, hpLoad, HP, paintJersey, hpJersey, capLetter, lettersFor, tonightNames, kitWay, pc: () => pClock, skBlade, fullN, rosterApply, cupArchive, cupRecords, cupAllTime, carNew, carRecord, cupRows, opsEnsure, drawPhone, phCv, PH, PSV, EV, teamDir, puckFrame, benchGo, scFrame, skReadPass, pinchOn, talkMates, talkTarget, kitWay, BN, MIC, TALKLOG, scNoneBehind, voxBuf, CAR, ROSTER5, benchSwapRavens, benchSkip, celCentre, avAttach, skBody, headMat, FACE, SKSRC, avFile, faceLoad, thinkFrame, lowMan, dumpRace, simScore, sprayStep, scGoal, scSlot, scTargets, netMan, clubR, formAdj, formOf, formWords, scoutLine, croftyScout, clubGk, gkNight, gqAt, GOAL, HOME_ICE, CLUBKIT, paintJersey, GK, gkLoad, gkMake, gkPose, gkAttach, HP, hpLoad, hpMake, hpKitApply, hpRecolor, HPEYE, scCarry, passLane, pmRebuild, PMV, HELMV, kitGeo, setSetting, FACE, faceApply, faceRefresh, faceLoad, sur, fullN, AGMOBJ, carAgm, agmY, agmLeave, speechPick, speechFit, speechKind, SPEECH, spiritApply, GOAL, GOALIES, CLUBS, otStart, soStart, soResult, scPeriodEnd, callsFrame, LADS, scFaceoff, foSk, DFN, drillRep, GX, BLUEL, scGap, scRoles, GX, BLUEL, scGap, scRoles, SHOT, REL, passModeCheck, callForPuck, CALL, skBlade, PUBP, PUB, carPub, carPubLeave, pubFrame, croftyLines, carNews, passHelp, DEFAULT_LU, carNowText, setStick: v => { stickOn = v; }, humanHas, humanBlade, SD, SDLIB, sdStart, sdFrame, drillStart, DRILLS, MYCALL, myCall, KB, kbType, kbSend, PSV, HOME, carCredit, crofPlays, carThreadOther, rtOf, progSeason, oppRoster, oppApply, oppDanger, diffNow, diffSet, DIFFS, ageOf, seasonName, seasonShort, histMerge, histLoad, talonRows, ACH, achCheck, achGame, trophies, homeShelf, SHELF, phAch, wlNew, wlWeek, wlTraining, wlVerdict, wlSign, wlRelease, wlSigned, wlCount, isRecruit, phWL, rosterApply, rnP, ratingOf, myRoleCheck, phRole, ratAdj, MYROLE_GOALS, ROLE_GROUPS, ROLEQ, sysOf, sysD, roleOf, chemOf, chemAdd, chemLine, chemAfterGame, sysPrep, legsOf, legsAdd, IQ, iqReset, iqFrame, iqScore, iqAfterGame, phSys, phIQ, scSlot, scDecide, milCheck, milSnap, milTot, HL, HLR, RP, hlRecord, hlMark, hlFinish, hlPack, rpStart, rpStop, rpFrame, rpView, phHigh, scGoal, perLen, tourNew, tourNext, tourFx, tourAdvance, tourRecord, tourAwards, tourTable, phTour, carRecord, carGameSim, fxNow, carGo, lnCur, lnBench, lnSwap, lnApply, lnPress, lnMove, lnRelease, phLines, PRAY, croftyLines, tonightNames, carGameDone, carGameGo, carNextWeek, carNew, spWeek, spStatus, spNudge, spCounts, spBuild, spApply, spRestore, spTruth, capAuto, LAUTO, phSpond, scSpace, interceptHelp, blobFrame, ALLP, BLOB, penEnforce, penDrewFouls, penBump, penCall, penOut, grpSwap, scDrop, skillQ, bodyHuman, STAM, SPR, sprintGo, stamFrame, stamSpeed, foTaker, shoutWhat, aiBurst, scDropWin,  protArm, protArmFrame, setOne: v => { handsOne = v; }, skCanPick, STA, humanBlade, sandboxHome, scPeriodEnd, HELM, PEN, PROT, penFoul, penSkip, protShield, setFar, kitWay, lettersFor, capText, CAPS, PH, PSV, drawPhone, phCv, AV, avFile, avLoad, lookFor, applyLook, LIFE, ROOMP, roomPlayer, offIce, mouthAmp, benchSkip, grpOn, scLines, drillEndX: () => drillEnd(), carNextX: () => carNext(), pubLineX: (P, t) => pubLine(P, t), TALKX: TALK, AI2, skShow, laneOpen, skBlade, teamDir, roomReact, roomTalkText, roomBanter, MIC, STK, frameFrom, copyFrame, resetPuck, tipZone, carRoom, roomLeave, roomFrame, roomTeamTalk, ROOMP, RM, ROOM, roomWbCanvas: () => roomWbC, roomDoorCanvas: () => roomDoorC, carReset, fdFace, BOT, FD, FDRILLS, DBD, pvOpen, pvClose, pvDraw, pvSim, pvCanvas: () => pvCv, pubBtnM, pubSignM, panelRay, rays, fdFrame, carOpenThread, contactsList, thGet, phCanvas: () => phCv, menuCanvas: () => menuCv, carTrainDoneT: carTrainDone, drillStop, DR, CAR, PH, carNew, carEnter, carHub, carGo, carRecord, carNextWeek, carGameSim, drawPhone, phoneSend, carThreadDone, carTrainGo, carGameGo, lineSet, menuRows, drawMenu, MENU, randomFx, scGoal, teamDir, OPPS, SKP, fxSkill, fxLineup, fxLoad, getFX: () => FX, setFX: f => { FX = f; }, scFaceoff, RN, talkFrame, HEADW, talkMates, H, S, BN, CROF, BNG, benchGo, benchFrame, croftySay, benchRefresh, lineupUI, TALK, micChunkT: a => micChunk(a), MIC, RN, micSend, micCut, wavB64, talkTarget, voiceCommand, replyAudio, talkTimes, brainSession, rosterApply, talkCtx, careerDone, VOX, voxLoad, careerCode, myCall, MYCALL, makePlayer, posePlayer, say, TALK, bodyAI, aiSkate, goalHomes, OH, scRules, placePuckOnBlade, hudFrame, HUDS, setHands, puckFrame, pkEffects, SKP, CALL, callForPuck, nearestDot, g2Show, drillAI, hudDraw, PILE, MC, mountCalStart, pivotSolve, mountOn, mountY: () => { mountDReq = true; STK.calReq = true; } });
+if (window.__vr3) Object.assign(window.__vr3, { ibPlan, ibDraw, pvCv, debBuild, drillSuggest, makeAudio, foTaker, sysOf, emptyNet, GOAL, RP, hlxPlay, HL, HLX, hlxSeasonEnd, hlxGet, hpLoad, HP, paintJersey, hpJersey, capLetter, lettersFor, tonightNames, kitWay, pc: () => pClock, skBlade, fullN, rosterApply, cupArchive, cupRecords, cupAllTime, carNew, carRecord, cupRows, opsEnsure, drawPhone, phCv, PH, PSV, EV, teamDir, puckFrame, benchGo, scFrame, skReadPass, pinchOn, talkMates, talkTarget, kitWay, BN, MIC, TALKLOG, scNoneBehind, voxBuf, CAR, ROSTER5, benchSwapRavens, benchSkip, celCentre, avAttach, skBody, headMat, FACE, SKSRC, avFile, faceLoad, thinkFrame, lowMan, dumpRace, simScore, sprayStep, scGoal, scSlot, scTargets, netMan, clubR, formAdj, formOf, formWords, scoutLine, croftyScout, clubGk, gkNight, gqAt, GOAL, HOME_ICE, CLUBKIT, paintJersey, GK, gkLoad, gkMake, gkPose, gkAttach, HP, hpLoad, hpMake, hpKitApply, hpRecolor, HPEYE, scCarry, passLane, pmRebuild, PMV, HELMV, kitGeo, setSetting, FACE, faceApply, faceRefresh, faceLoad, sur, fullN, AGMOBJ, carAgm, agmY, agmLeave, speechPick, speechFit, speechKind, SPEECH, spiritApply, GOAL, GOALIES, CLUBS, otStart, soStart, soResult, scPeriodEnd, callsFrame, LADS, scFaceoff, foSk, DFN, drillRep, GX, BLUEL, scGap, scRoles, GX, BLUEL, scGap, scRoles, SHOT, REL, passModeCheck, callForPuck, CALL, skBlade, PUBP, PUB, carPub, carPubLeave, pubFrame, croftyLines, carNews, passHelp, DEFAULT_LU, carNowText, setStick: v => { stickOn = v; }, humanHas, humanBlade, SD, SDLIB, sdStart, sdFrame, drillStart, DRILLS, MYCALL, myCall, KB, kbType, kbSend, PSV, HOME, carCredit, crofPlays, carThreadOther, rtOf, progSeason, oppRoster, oppApply, oppDanger, diffNow, diffSet, DIFFS, ageOf, seasonName, seasonShort, histMerge, histLoad, talonRows, ACH, achCheck, achGame, trophies, homeShelf, SHELF, phAch, wlNew, wlWeek, wlTraining, wlVerdict, wlSign, wlRelease, wlSigned, wlCount, isRecruit, phWL, rosterApply, rnP, ratingOf, myRoleCheck, phRole, ratAdj, MYROLE_GOALS, ROLE_GROUPS, ROLEQ, sysOf, sysD, roleOf, chemOf, chemAdd, chemLine, chemAfterGame, sysPrep, legsOf, legsAdd, IQ, iqReset, iqFrame, iqScore, iqAfterGame, phSys, phIQ, scSlot, scDecide, milCheck, milSnap, milTot, HL, HLR, RP, hlRecord, hlMark, hlFinish, hlPack, rpStart, rpStop, rpFrame, rpView, phHigh, scGoal, perLen, tourNew, tourNext, tourFx, tourAdvance, tourRecord, tourAwards, tourTable, phTour, carRecord, carGameSim, fxNow, carGo, lnCur, lnBench, lnSwap, lnApply, lnPress, lnMove, lnRelease, phLines, PRAY, croftyLines, tonightNames, carGameDone, carGameGo, carNextWeek, carNew, spWeek, spStatus, spNudge, spCounts, spBuild, spApply, spRestore, spTruth, capAuto, LAUTO, phSpond, scSpace, interceptHelp, blobFrame, ALLP, BLOB, penEnforce, penDrewFouls, penBump, penCall, penOut, grpSwap, scDrop, skillQ, bodyHuman, STAM, SPR, sprintGo, stamFrame, stamSpeed, foTaker, shoutWhat, aiBurst, scDropWin,  protArm, protArmFrame, setOne: v => { handsOne = v; }, skCanPick, STA, humanBlade, sandboxHome, scPeriodEnd, HELM, PEN, PROT, penFoul, penSkip, protShield, setFar, kitWay, lettersFor, capText, CAPS, PH, PSV, drawPhone, phCv, AV, avFile, avLoad, lookFor, applyLook, LIFE, ROOMP, roomPlayer, offIce, mouthAmp, benchSkip, grpOn, scLines, drillEndX: () => drillEnd(), carNextX: () => carNext(), pubLineX: (P, t) => pubLine(P, t), TALKX: TALK, AI2, skShow, laneOpen, skBlade, teamDir, roomReact, roomTalkText, roomBanter, MIC, STK, frameFrom, copyFrame, resetPuck, tipZone, carRoom, roomLeave, roomFrame, roomTeamTalk, ROOMP, RM, ROOM, roomWbCanvas: () => roomWbC, roomDoorCanvas: () => roomDoorC, carReset, fdFace, BOT, FD, FDRILLS, DBD, pvOpen, pvClose, pvDraw, pvSim, pvCanvas: () => pvCv, pubBtnM, pubSignM, panelRay, rays, fdFrame, carOpenThread, contactsList, thGet, phCanvas: () => phCv, menuCanvas: () => menuCv, carTrainDoneT: carTrainDone, drillStop, DR, CAR, PH, carNew, carEnter, carHub, carGo, carRecord, carNextWeek, carGameSim, drawPhone, phoneSend, carThreadDone, carTrainGo, carGameGo, lineSet, menuRows, drawMenu, MENU, randomFx, scGoal, teamDir, OPPS, SKP, fxSkill, fxLineup, fxLoad, getFX: () => FX, setFX: f => { FX = f; }, scFaceoff, RN, talkFrame, HEADW, talkMates, H, S, BN, CROF, BNG, benchGo, benchFrame, croftySay, benchRefresh, lineupUI, TALK, micChunkT: a => micChunk(a), MIC, RN, micSend, micCut, wavB64, talkTarget, voiceCommand, replyAudio, talkTimes, brainSession, rosterApply, talkCtx, careerDone, VOX, voxLoad, careerCode, myCall, MYCALL, makePlayer, posePlayer, say, TALK, bodyAI, aiSkate, goalHomes, OH, scRules, placePuckOnBlade, hudFrame, HUDS, setHands, puckFrame, pkEffects, SKP, CALL, callForPuck, nearestDot, g2Show, drillAI, hudDraw, PILE, MC, mountCalStart, pivotSolve, mountOn, mountY: () => { mountDReq = true; STK.calReq = true; } });
 })();
 </script>
 
