@@ -8420,8 +8420,28 @@ function socSeason(kind, vc, extra) {
   if (kind === 'awards') socPost('ravens', 'awards', 'Awards night 🏆 Congratulations to all our winners, and thanks to everyone who came along. What a season 💜🖤', { lk: 60 });
   if (kind === 'review') { const r = vc.rec || {}; const p = socPost('ravens', 'review', `${seasonName(vc.season)} in review 🎬 ${r.w || 0} wins, ${r.d || 0} draws, ${r.l || 0} losses. Thanks for every shift. Best-of reel below 👇`, { card: { t: 'review', w: r.w || 0, d: r.d || 0, l: r.l || 0, best: extra || '' }, lk: 70 }); if (p) socComments(p, 'win', null, 'End of season review post'); }
 }
+// ---- a season already under way when the feed arrived: its game days, results (scorers from the highlights where they were kept),
+// milestones and the cup table so far, filed under the weeks they happened. Done once per career.
+function socBackfill() {
+  const vc = CAR.vc; if (!vc || CAR.mode !== 'career' || vc.socBF) return; vc.socBF = 1;
+  const F = socFeed(), have = new Set(F.filter(p => p.k === 'ft' && p.s === vc.season).map(p => p.w)), n0 = F.length, wk = vc.week, ask = vc.socAsk;
+  const at = w => Date.now() - Math.max(1, wk - w) * 7 * 864e5;
+  for (const r of (vc.results || []).filter(r => r.week < wk || vc.wk.game)) {
+    if (have.has(r.week)) continue; vc.week = r.week;
+    const f = { opp: r.opp, home: r.home, cup: r.cup }, g = HLX.games.find(x => (x.cid === hlxCid() || !x.cid) && x.s === vc.season && x.w === r.week && x.opp === r.opp), goals = [], me = { g: 0, a: 0 };
+    if (g) for (const m of g.clips.filter(m => m.ravens)) { const sc = /^Your goal/.test(m.lab) ? 'Drew' : (m.lab || '').replace(/ scores$| goal$/, ''), as = /assist (you|[^·]+)/.exec(m.sub || ''); const an = as ? (as[1].trim() === 'you' ? 'Drew' : as[1].trim()) : null;
+      if (sc === 'Drew') me.g++; else if (sc && sc !== 'Ravens') goals.push({ sc, as: an && an !== 'Drew' ? [an] : [] }); if (an === 'Drew') me.a++; }
+    try { const s0 = SOC.still; SOC.still = null; socGameDay(f); socFullTime(f, r.gf, r.ga, me, goals, true); SOC.still = s0; } catch (e) { }
+  }
+  for (const m of (vc.miles || []).filter(m => m.s === vc.season && m.w < wk)) { vc.week = m.w; try { socMiles([{ n: m.n, t: m.t, imp: 4 }]); } catch (e) { } }
+  vc.week = wk; vc.socAsk = ask;
+  const lastCup = (vc.results || []).filter(r => r.cup).pop(); if (lastCup && talonRows(vc).some(e => e[1].p)) { vc.week = lastCup.week; const T = talonRows(vc).slice(0, 6); socPost('talon', 'table', 'Talon Cup: here\'s how the table stands so far 👇', { card: { t: 'table', rows: T.map(e => [e[0], e[1].p, e[1].pts]) }, lk: 30 }); vc.week = wk; }
+  const added = F.slice(n0); for (const p of added) { p.at = at(p.w); if (p.k === 'cap') { const i = F.indexOf(p); F.splice(i, 1); } }   // (no caption posts for old games: no pictures)
+  F.sort((a, b) => a.s - b.s || a.w - b.w || a.at - b.at); vc.socNew = Math.min(vc.socNew || 0, 3); carSave();
+}
 // ---- the app on your phone
 function phSocial(y) {
+  socBackfill();
   const vc = CAR.vc, W = PHW; vc.socNew = 0; const F = socFeed();
   if (SOC.open) return phSocPost(y, F.find(p => p.id === SOC.open));
   pg.textAlign = 'left'; pg.fillStyle = '#ffffff'; pg.font = '800 30px system-ui, sans-serif'; pg.fillText('Rinkside', 44, y + 20);
